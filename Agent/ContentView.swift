@@ -10,7 +10,7 @@ struct ContentView: View {
         VStack(alignment: .leading) {
             let isReady = keetaAgent.gpgKey != nil && keetaAgent.sshKey != nil
             
-            HeaderView(user: keetaAgent.githubUser, isReady: isReady, signIn: keetaAgent.startGitHubSignIn, logout: keetaAgent.logout)
+            HeaderView(workspaceConnected: keetaAgent.workspaceConnected, isReady: isReady, connect: keetaAgent.startConnect)
                 .padding(.bottom, AgentSpacing.large)
             
             if keetaAgent.socketState == .standingBy {
@@ -34,10 +34,10 @@ struct ContentView: View {
         .background(KeetaColor.gray)
         .frame(width: 400)
         .alert(
-            "GitHub isn’t connected",
-            isPresented: Binding(get: { keetaAgent.githubRefusal != nil }, set: { if !$0 { keetaAgent.githubRefusal = nil } }),
+            "Workspace isn’t connected",
+            isPresented: Binding(get: { keetaAgent.connectRefusal != nil }, set: { if !$0 { keetaAgent.connectRefusal = nil } }),
             actions: { Button("OK", role: .cancel) {} },
-            message: { Text(keetaAgent.githubRefusal ?? "") }
+            message: { Text(keetaAgent.connectRefusal ?? "") }
         )
     }
 }

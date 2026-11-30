@@ -7,7 +7,7 @@ Signet's core as a Swift package, shared by the standalone Signet app (`Agent.xc
 - `SSHSignature.swift`: signatures in SSH's format, as `ssh-keygen -Y sign` writes them (Workspace's device registration signs its challenge in the namespace `workspace-signet`).
 - `GitSigning.swift`: git signs in SSH's format through Signet, leaving a signing setup the person already has alone unless they replace it.
 - `KeetaAccount.swift`: the key's `secp256r1` Keeta account address, and statements signed as that account (P1363 over SHA3-256).
-- `GitHubKeys.swift`: the key on the person's GitHub account, as a signing key and an SSH key; GPG keys and emails.
+- `WorkspaceConnect.swift`: Connect Workspace, which makes the key the person's Signet device in Workspace through Workspace's page in their browser (Workspace spec 143): the page's address, the links back to `keeta-agent://`, and the signed answer to Workspace's challenge.
 - `GPGIdentity.swift`: the GPG identity's public half, kept in Signet's folder.
 
 ```bash

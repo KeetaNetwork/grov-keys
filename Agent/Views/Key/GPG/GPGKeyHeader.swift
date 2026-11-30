@@ -6,7 +6,7 @@ struct GPGKeyHeader: View {
     
     var body: some View {
         HStack {
-            KeyIcon(keyType: .gpg, uploaded: key.isUploaded)
+            KeyIcon(keyType: .gpg)
             Spacer()
             CopyButton(value: key.value)
         }

@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import OSLog
 import SignetKit
@@ -19,13 +20,14 @@ final class KeetaAgent: ObservableObject {
     
     @Published private(set) var gpgKey: GPGKey?
     @Published private(set) var sshKey: SSHKey?
-    @Published private(set) var githubUser: GithubUser?
+    /// Whether Workspace has this Mac's key as the person's Signet device.
+    @Published private(set) var workspaceConnected = false
     /// Whether this app serves the socket, or stands by while another Signet (Workspace for Mac) does.
     @Published private(set) var socketState: SignetSocket.State = .stopped
-    /// Why the last GitHub sign-in didn't sign in, until the person has read it.
-    @Published var githubRefusal: String?
-    /// The GitHub sign-in this app started, whose link back it is waiting for.
-    private var githubSignIn: GitHubSignIn?
+    /// Why the last Connect Workspace didn't connect, until the person has read it.
+    @Published var connectRefusal: String?
+    /// The connection to Workspace this app started, whose links back it is waiting for.
+    private var connecting: WorkspaceConnect?
     
     let secureEnclave: SecureEnclaveKeyStore
     let storage: Storage
@@ -53,7 +55,7 @@ final class KeetaAgent: ObservableObject {
         
         await MainActor.run { sshKey = storage.sshKey }
         
-        await MainActor.run { githubUser = storage.githubUser }
+        await MainActor.run { workspaceConnected = storage.workspaceDevice != nil }
         
         serveSocket()
         
@@ -117,83 +119,48 @@ final class KeetaAgent: ObservableObject {
         }
     }
     
-    /// Starts a GitHub sign-in, through Workspace at app.keeta.ai; the page to open in the browser.
-    func startGitHubSignIn() -> URL {
-        let signIn = GitHubSignIn()
-        githubSignIn = signIn
-        return signIn.url
+    /// Starts Connect Workspace: the page to open in the browser, where the person, signed in to
+    /// Workspace, says yes. Nil until the key is made.
+    func startConnect() -> URL? {
+        guard let line = sshKey?.value else { return nil }
+        let connect = WorkspaceConnect(publicKey: line, title: "Signet " + (serialNumber() ?? "Mac"))
+        connecting = connect
+        return connect.url
     }
     
+    /// A `keeta-agent://` link from Workspace's page: sign its challenge, or hear how it ended.
     func didReceive(url: URL) {
-        guard let outcome = githubSignIn?.outcome(of: url) else {
-            logger.log("Ignored a link that isn't this app's GitHub sign-in.")
+        guard let connect = connecting, let step = connect.step(of: url) else {
+            logger.log("Ignored a link that isn't this app's connection to Workspace.")
             return
         }
-        githubSignIn = nil
-        let githubToken: String
-        switch outcome {
-        case .signedIn(let token):
-            githubToken = token
+        switch step {
+        case .sign(let challenge):
+            guard let key = secureEnclave.keys().first(where: { (try? SSHPublicKey(p256: $0.publicKey).line) == connect.publicKey }) else {
+                connecting = nil
+                connectRefusal = "Signet couldn’t find this Mac’s key. Press Connect Workspace again."
+                return
+            }
+            // Touch ID asks before the key signs, so the signing waits off the main thread.
+            Task.detached {
+                do {
+                    let page = try connect.answer(challenge, with: key)
+                    await MainActor.run { _ = NSWorkspace.shared.open(page) }
+                } catch {
+                    await MainActor.run {
+                        self.connecting = nil
+                        self.connectRefusal = "Signet didn’t sign, so Workspace isn’t connected. Press Connect Workspace again."
+                    }
+                }
+            }
+        case .connected:
+            connecting = nil
+            storage.workspaceDevice = WorkspaceDevice(connectedAt: Date())
+            workspaceConnected = true
         case .refused(let words):
-            githubRefusal = words
-            return
+            connecting = nil
+            connectRefusal = words
         }
-        
-        let github = GitHubKeys(token: githubToken)
-        let keyTitle = "Signet " + (serialNumber() ?? "Unknown Device")
-        
-        Task {
-            guard let user = try? await github.user() else { return }
-            let githubUser = GithubUser(username: user.username, avatarUrl: user.avatarUrl)
-            storage.githubUser = githubUser
-            
-            DispatchQueue.main.async {
-                self.githubUser = githubUser
-            }
-        }
-        
-        Task {
-            if var gpg = gpgKey, !gpg.isUploaded {
-                try await github.addGPGKey(armored: gpg.value, title: keyTitle)
-                gpg.isUploaded = true
-                storage.gpgKey = gpg
-                
-                DispatchQueue.main.async {
-                    self.gpgKey = self.storage.gpgKey
-                }
-            }
-        }
-        
-        Task {
-            /// Keeta Agent added the key for SSH only; GitHub verifies SSH-signed commits against
-            /// signing keys, so a key uploaded before goes up again as one.
-            if var ssh = sshKey, !ssh.isUploaded || ssh.isSigningKeyUploaded != true {
-                try await github.addSSHKey(ssh.value, title: keyTitle)
-                ssh.isUploaded = true
-                ssh.isSigningKeyUploaded = true
-                storage.sshKey = ssh
-                
-                DispatchQueue.main.async {
-                    self.sshKey = self.storage.sshKey
-                }
-            }
-        }
-        
-        Task {
-            if let email = storage.agentUser?.email {
-                try await github.addEmail(email)
-            }
-        }
-    }
-    
-    func logout() {
-        githubUser = nil
-        storage.githubUser = nil
-        sshKey?.isUploaded = false
-        sshKey?.isSigningKeyUploaded = false
-        gpgKey?.isUploaded = false
-        storage.gpgKey = gpgKey
-        storage.sshKey = sshKey
     }
     
     // MARK: Helper
@@ -311,12 +278,10 @@ final class KeetaAgent: ObservableObject {
             do {
                 if try await GPGUtil.keyExists(for: keyId) == false {
                     storage.gpgKey = nil
-                    storage.githubUser = nil
                     
                     // @Published values consumed by the UI
                     DispatchQueue.main.async {
                         self.gpgKey = nil
-                        self.githubUser = nil
                     }
                 }
             } catch {}

@@ -2,10 +2,9 @@ import SwiftUI
 
 struct HeaderView: View {
     
-    let user: GithubUser?
+    let workspaceConnected: Bool
     let isReady: Bool
-    let signIn: () -> URL
-    let logout: () -> Void
+    let connect: () -> URL?
     
     var body: some View {
         HStack {
@@ -16,7 +15,7 @@ struct HeaderView: View {
             Spacer()
             
             if isReady {
-                GithubButton(user: user, signIn: signIn, logout: logout)
+                WorkspaceButton(connected: workspaceConnected, connect: connect)
             }
         }
     }
@@ -26,8 +25,9 @@ struct HeaderView: View {
 struct HeaderView_Previews: PreviewProvider {
     static var previews: some View {
         VStack {
-            HeaderView(user: .preview, isReady: false, signIn: { URL(string: "https://example.com")! }) {}
-            HeaderView(user: .preview, isReady: true, signIn: { URL(string: "https://example.com")! }) {}
+            HeaderView(workspaceConnected: false, isReady: false, connect: { nil })
+            HeaderView(workspaceConnected: false, isReady: true, connect: { URL(string: "https://example.com") })
+            HeaderView(workspaceConnected: true, isReady: true, connect: { nil })
         }
     }
 }

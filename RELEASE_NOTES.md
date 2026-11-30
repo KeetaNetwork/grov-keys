@@ -1,5 +1,11 @@
 # Signet release notes
 
+## 3.0: Signet works with Workspace Code, not GitHub
+
+- **Connect Workspace replaces Sync with GitHub.** It opens Workspace, where you say yes while signed in. Signet signs Workspace's one-time challenge after Touch ID, and Workspace keeps your Secure Enclave key as your Signet device, so your commits from this Mac show as signed with Keeta. Signet never holds a Workspace token.
+- **Signet no longer signs in to GitHub or adds keys there.** Keys and approvals an earlier Signet added to your GitHub account stay there until you remove them. Your keys and git's settings on this Mac stay as they are.
+- **Only the connection this Mac started signs anything**, and only Workspace's registration challenge, in its own namespace. A link someone else sends you gets no signature.
+
 ## 2.1: GitHub sign-in through Workspace
 
 - **Signing in to GitHub goes through Workspace** at app.keeta.ai, because agent.keeta.com has been retired. Signet now has its own GitHub App, which can reach only your email addresses and your SSH, GPG and SSH signing keys, so GitHub asks you to approve Signet once more. Copies of Signet older than 2.1 can no longer connect GitHub. Keys you already added stay on your GitHub account.

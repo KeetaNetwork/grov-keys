@@ -29,8 +29,5 @@ class Dependencies {
         if let sshKey = legacyStorage.sshKey, newStorage.sshKey == nil {
             newStorage.sshKey = sshKey
         }
-        if let githubUser = legacyStorage.githubUser, newStorage.githubUser == nil {
-            newStorage.githubUser = githubUser
-        }
     }
 }

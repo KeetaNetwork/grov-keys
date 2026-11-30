@@ -16,7 +16,7 @@ final class Storage {
         case agentUser
         case gpgKey
         case sshKey
-        case githubUser
+        case workspaceDevice
     }
     
     var agentUser: AgentUser? {
@@ -34,9 +34,10 @@ final class Storage {
         set { store(newValue, for: .sshKey) }
     }
     
-    var githubUser: GithubUser? {
-        get { object(for: .githubUser) }
-        set { store(newValue, for: .githubUser) }
+    /// Set once Workspace has this Mac's key as the person's Signet device.
+    var workspaceDevice: WorkspaceDevice? {
+        get { object(for: .workspaceDevice) }
+        set { store(newValue, for: .workspaceDevice) }
     }
     
     // MARK: Helper
@@ -56,4 +57,9 @@ final class Storage {
             return key.rawValue
         }
     }
+}
+
+/// This Mac's key as the person's Signet device in Workspace (Workspace spec 143).
+struct WorkspaceDevice: Codable {
+    let connectedAt: Date
 }

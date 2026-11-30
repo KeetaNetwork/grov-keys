@@ -12,7 +12,7 @@ Signet was called Keeta Agent before version 2.0. An installed Keeta Agent updat
     <img src="/.github/readme/preview.png" alt="Signet App Preview">
 </p>
 
-Signet is a macOS toolbar app for automated key management of **GPG** and **SSH** keys using the Secure Enclave. It uniquely links `git` commits signed on your physical device to your connected GitHub account, increasing developer security.
+Signet is a macOS toolbar app for automated key management of **GPG** and **SSH** keys using the Secure Enclave. It links `git` commits signed on your physical device to you on [Workspace Code](https://app.workspace.bot), so they show as signed with Keeta.
 
 It comes bundled with GnuPG distribution and an SSH Agent that bridges to Apple's native support for NIST P-256 elliptic curve (ECC) keys. 
 
@@ -32,9 +32,11 @@ Specifically designed for Apple Silicon Macs, Signet leverages advanced security
 
 Setting up GPG to sign git commits is typically a tedious [18-steps process](https://gist.github.com/troyfontaine/18c9146295168ee9ca2b30c00bd1b41e#file-2-using-gpg-md). Signet simplifies this by configuring `git` to sign in SSH's format with the Secure Enclave key, through Signet's socket, so apps that don't pass `SSH_AUTH_SOCK` on (Xcode, Tower) sign too. A git signing setup you already have, such as GPG, is left as it is.
 
-### Github Integration
+### Workspace Code
 
-Seamlessly connect Signet to your GitHub account via Single Sign-On (SSO). All generated keys are automatically uploaded and linked to your account, the SSH key as a signing key too, so GitHub shows your SSH-signed commits as Verified.
+Press **Connect Workspace** and say yes on the page that opens, signed in to Workspace. Signet signs Workspace's one-time challenge after Touch ID, and Workspace keeps the Secure Enclave key as your Signet device, so your commits from this Mac show as signed with Keeta. Signet never holds a Workspace token: your browser does every call. You see and remove the key in Workspace, under Settings › Account.
+
+Signet works only with Workspace Code. It doesn't sign in to GitHub or add keys there. Keys an earlier Signet added to your GitHub account stay there until you remove them.
 
 ### No Additional Hardware
 
@@ -52,15 +54,13 @@ Download the latest release from the [Releases Page](https://github.com/KeetaNet
 
 #### 2. Setup
 
-Provide the name and email you'd like to associate with your keys and GitHub commits.
+Provide the name and email you'd like to associate with your keys and commits.
 
-<img src="/.github/readme/setup.png" alt="Signet Connect Github" width="400">
+<img src="/.github/readme/setup.png" alt="Signet setup" width="400">
 
-#### 3. Connect Github
+#### 3. Connect Workspace
 
-<img src="/.github/readme/sync.png" alt="Signet Connect Github" width="400">
-
-Link your GitHub account, and you're ready to go! ✅
+Press **Connect Workspace**, then **Connect** on the page that opens in your browser, and you're ready to go! ✅
 
 ### Backups and Transfers to New Devices
 

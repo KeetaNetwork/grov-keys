@@ -6,7 +6,7 @@ struct SSHKeyHeader: View {
     
     var body: some View {
         HStack {
-            KeyIcon(keyType: .ssh, uploaded: key.isUploaded)
+            KeyIcon(keyType: .ssh)
             Spacer()
             CopyButton(value: key.value)
         }
