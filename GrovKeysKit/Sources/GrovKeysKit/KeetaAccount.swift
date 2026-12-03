@@ -1,7 +1,7 @@
 import Crypto
 import Foundation
 
-/// The device's key as a `secp256r1` Keeta account (signet-update-brief.md step 8; spec 141
+/// The device's key as a `secp256r1` Keeta account (spec 141
 /// CG-121): its address, and statements signed as such an account's signature verifies, P1363 r‖s
 /// over the SHA3-256 digest of the data.
 public enum KeetaAccount {
@@ -15,9 +15,9 @@ public enum KeetaAccount {
   }
 
   /// Signs `statement` with the device's key, as its Keeta account.
-  public static func sign(_ statement: Data, with key: any SignetKey, reason: String) throws -> Data {
+  public static func sign(_ statement: Data, with key: any DeviceKey, reason: String) throws -> Data {
     let signature = try key.signature(forDigest: sha3_256(statement), reason: reason)
-    guard signature.count == 64 else { throw SignetError.badSignature }
+    guard signature.count == 64 else { throw GrovKeysError.badSignature }
     return signature
   }
 

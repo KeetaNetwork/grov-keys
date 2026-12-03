@@ -1,12 +1,12 @@
 import Foundation
 
-/// Where Signet keeps its socket and files, the same for the standalone app, Workspace for Mac and
+/// Where Grov Keys keeps its socket and files, the same for the standalone app, Workspace for Mac and
 /// the `workspace` CLI (spec 141 CG-126).
-public enum SignetPaths {
-  /// Signet's own folder: `~/Library/Signet`.
-  public static func folder(home: String = NSHomeDirectory()) -> String { home + "/Library/Signet" }
+public enum GrovKeysPaths {
+  /// the app's own folder: `~/Library/GrovKeys`.
+  public static func folder(home: String = NSHomeDirectory()) -> String { home + "/Library/GrovKeys" }
 
-  /// The socket git and SSH are pointed at, served by whichever Signet runs.
+  /// The socket git and SSH are pointed at, served by whichever app runs.
   public static func socket(home: String = NSHomeDirectory()) -> String { folder(home: home) + "/agent.sock" }
 
   /// Where Keeta Agent served its key, kept leading to `socket` so setups made before still work.

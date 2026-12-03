@@ -19,7 +19,7 @@ enum SSHWire {
 
   /// The ECDSA signature blob SSH carries: the algorithm's name, then r and s as mpints.
   static func ecdsaSignature(raw: Data) throws -> Data {
-    guard raw.count == 64 else { throw SignetError.badSignature }
+    guard raw.count == 64 else { throw GrovKeysError.badSignature }
     let rs = mpint(raw.prefix(32)) + mpint(raw.suffix(32))
     return string(SSHPublicKey.algorithm) + string(rs)
   }
@@ -32,13 +32,13 @@ struct SSHWireReader {
   init(_ data: Data) { rest = Data(data) }
 
   mutating func byte() throws -> UInt8 {
-    guard let b = rest.first else { throw SignetError.malformed }
+    guard let b = rest.first else { throw GrovKeysError.malformed }
     rest = Data(rest.dropFirst())
     return b
   }
 
   mutating func uint32() throws -> UInt32 {
-    guard rest.count >= 4 else { throw SignetError.malformed }
+    guard rest.count >= 4 else { throw GrovKeysError.malformed }
     let n = rest.prefix(4).reduce(UInt32(0)) { $0 << 8 | UInt32($1) }
     rest = Data(rest.dropFirst(4))
     return n
@@ -46,7 +46,7 @@ struct SSHWireReader {
 
   mutating func string() throws -> Data {
     let n = Int(try uint32())
-    guard rest.count >= n else { throw SignetError.malformed }
+    guard rest.count >= n else { throw GrovKeysError.malformed }
     let s = Data(rest.prefix(n))
     rest = Data(rest.dropFirst(n))
     return s

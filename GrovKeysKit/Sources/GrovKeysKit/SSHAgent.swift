@@ -1,16 +1,16 @@
 import Crypto
 import Foundation
 
-/// The SSH agent protocol (draft-miller-ssh-agent §4.4, §4.5) over Signet's keys: listing them and
+/// The SSH agent protocol (draft-miller-ssh-agent §4.4, §4.5) over the app's keys: listing them and
 /// signing with them. Everything else is answered with a failure.
 public final class SSHAgent: Sendable {
-  private let keys: @Sendable () -> [any SignetKey]
+  private let keys: @Sendable -> [any DeviceKey]
   private let processName: (@Sendable (Int32) -> String?)?
 
   /// - Parameters:
   ///   - keys: The keys to serve, read at each request (a key made later is served at once).
   ///   - processName: The app behind a connection's process id, for the Touch ID prompt.
-  public init(keys: @escaping @Sendable () -> [any SignetKey], processName: (@Sendable (Int32) -> String?)? = nil) {
+  public init(keys: @escaping @Sendable -> [any DeviceKey], processName: (@Sendable (Int32) -> String?)? = nil) {
     self.keys = keys
     self.processName = processName
   }

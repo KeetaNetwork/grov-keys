@@ -10,7 +10,7 @@ public struct SSHPublicKey: Sendable, Hashable {
   public let x963: Data
 
   public init(p256 x963: Data) throws {
-    guard (try? P256.Signing.PublicKey(x963Representation: x963)) != nil else { throw SignetError.notP256 }
+    guard (try? P256.Signing.PublicKey(x963Representation: x963)) != nil else { throw GrovKeysError.notP256 }
     self.x963 = x963
   }
 

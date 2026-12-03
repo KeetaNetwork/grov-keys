@@ -34,7 +34,7 @@ final class Storage {
         set { store(newValue, for: .sshKey) }
     }
     
-    /// Set once Workspace has this Mac's key as the person's Signet device.
+    /// Set once Workspace has this Mac's key as the person's device.
     var workspaceDevice: WorkspaceDevice? {
         get { object(for: .workspaceDevice) }
         set { store(newValue, for: .workspaceDevice) }
@@ -59,7 +59,7 @@ final class Storage {
     }
 }
 
-/// This Mac's key as the person's Signet device in Workspace (Workspace spec 143).
+/// This Mac's key as the person's device in Workspace (Workspace spec 143).
 struct WorkspaceDevice: Codable {
     let connectedAt: Date
 }

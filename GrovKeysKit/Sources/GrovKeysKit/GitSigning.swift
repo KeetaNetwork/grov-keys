@@ -1,18 +1,18 @@
 import Foundation
 
-/// Git's own signing, pointed at Signet in SSH's format (signet-update-brief.md step 4; spec 141
+/// Git's own signing, pointed at Grov Keys in SSH's format (spec 141
 /// CG-126): `gpg.format ssh`, the device's public key, `commit.gpgsign` and `tag.gpgsign`, and as
-/// `gpg.ssh.program` a small program that reaches Signet's socket, so apps that don't pass
+/// `gpg.ssh.program` a small program that reaches the app's socket, so apps that don't pass
 /// SSH_AUTH_SOCK on (Xcode, Tower) sign too. A signing setup the person already has (GPG, or
 /// another SSH key) is left alone unless they choose to replace it.
 public struct GitSigning: Sendable {
   public enum Status: Sendable, Equatable {
     /// Git doesn't sign commits.
     case notSigning
-    /// Git signs commits with a key that isn't Signet's: GPG, or another SSH key.
+    /// Git signs commits with a key that isn't this app's: GPG, or another SSH key.
     case signingWithAnotherKey
-    /// Git signs commits with Signet's key in SSH's format.
-    case signingWithSignet
+    /// Git signs commits with the app's key in SSH's format.
+    case signingWithGrovKeys
   }
 
   public enum Outcome: Sendable, Equatable {
@@ -34,21 +34,21 @@ public struct GitSigning: Sendable {
     guard format == "ssh", let key = try get("user.signingkey"), names(key, publicKey) else {
       return .signingWithAnotherKey
     }
-    return .signingWithSignet
+    return .signingWithGrovKeys
   }
 
-  /// Writes `signet.pub` and `signet-sign` in `folder` and points git at them, unless git already
+  /// Writes `grov-keys.pub` and `grov-keys-sign` in `folder` and points git at them, unless git already
   /// signs with another key and `replace` is false.
   @discardableResult
   public func setUp(publicKey: SSHPublicKey, socket: String, folder: String, replace: Bool) throws -> Outcome {
     if try current(publicKey: publicKey) == .signingWithAnotherKey, !replace { return .leftAlone }
     try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
-    let keyFile = folder + "/signet.pub"
-    try (publicKey.line + " Signet\n").write(toFile: keyFile, atomically: true, encoding: .utf8)
-    let program = folder + "/signet-sign"
+    let keyFile = folder + "/grov-keys.pub"
+    try (publicKey.line + " Grov Keys\n").write(toFile: keyFile, atomically: true, encoding: .utf8)
+    let program = folder + "/grov-keys-sign"
     let script = """
       #!/bin/sh
-      # Signs for git through Signet's socket, for apps that don't pass SSH_AUTH_SOCK on.
+      # Signs for git through the app's socket, for apps that don't pass SSH_AUTH_SOCK on.
       SSH_AUTH_SOCK=\(shellQuoted(socket)) exec /usr/bin/ssh-keygen "$@"
 
       """
@@ -60,6 +60,17 @@ public struct GitSigning: Sendable {
     try set("commit.gpgsign", "true")
     try set("tag.gpgsign", "true")
     return .configured
+  }
+
+  /// Moves git onto `folder`'s files when it already signs with this key through files elsewhere,
+  /// as an earlier version set it up, so nothing depends on that other folder any more. Never turns
+  /// signing on and never takes over another key.
+  @discardableResult
+  public func moveIn(publicKey: SSHPublicKey, socket: String, folder: String) throws -> Outcome {
+    guard try current(publicKey: publicKey) == .signingWithGrovKeys,
+      try get("user.signingkey") != folder + "/grov-keys.pub" || get("gpg.ssh.program") != folder + "/grov-keys-sign"
+    else { return .leftAlone }
+    return try setUp(publicKey: publicKey, socket: socket, folder: folder, replace: false)
   }
 
   // MARK: -
@@ -85,7 +96,7 @@ public struct GitSigning: Sendable {
 
   private func set(_ name: String, _ value: String) throws {
     let (status, _) = try git(["config", "--global", name, value])
-    guard status == 0 else { throw SignetError.system("git config \(name)", status) }
+    guard status == 0 else { throw GrovKeysError.system("git config \(name)", status) }
   }
 
   private func git(_ args: [String]) throws -> (Int32, String) {

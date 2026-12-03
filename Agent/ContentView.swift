@@ -1,5 +1,5 @@
 import Foundation
-import SignetKit
+import GrovKeysKit
 import SwiftUI
 
 struct ContentView: View {

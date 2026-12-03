@@ -1,4 +1,4 @@
-name: Signet
+name: Grov Keys
 
 on:
   pull_request:
@@ -19,7 +19,7 @@ jobs:
       - run: apt-get update && apt-get install -y --no-install-recommends openssh-client git
       - run: swift test --parallel
 
-  # The same tests on a Mac, and the Secure Enclave key compiled. SignetKit's tests are Swift
+  # The same tests on a Mac, and the Secure Enclave key compiled. GrovKeysKit's tests are Swift
   # Testing, so XCTest is skipped; a run that takes over five minutes is stuck, so the job prints
   # where each thread of the test process is waiting, and fails.
   macos:
@@ -36,7 +36,7 @@ jobs:
           if kill -0 "$pid" 2>/dev/null; then
             cat test.log
             ps -axo pid,ppid,stat,etime,command | grep -v ' ps -axo'
-            tests=$(pgrep -f SignetKitPackageTests | head -1)
+            tests=$(pgrep -f GrovKeysKitPackageTests | head -1)
             descendants() { for c in $(pgrep -P "$1"); do echo "$c"; descendants "$c"; done; }
             for c in $(descendants "$tests"); do
               echo "::group::process $c"
@@ -51,7 +51,7 @@ jobs:
           cat test.log
           wait "$pid"
 
-  # The Grov Keys app builds on SignetKit (unsigned: signing needs the team's certificate).
+  # The Grov Keys app builds on GrovKeysKit (unsigned: signing needs the team's certificate).
   app:
     runs-on: macos-15
     timeout-minutes: 30
@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: xcodebuild -project Agent.xcodeproj -scheme Agent -configuration Release -destination 'platform=macOS' -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO build
       # The release workflow's signing, ad hoc since CI has no certificate: notarization refuses an
-      # app unless every Mach-O file in it is signed with the hardened runtime, and Signet finds its
+      # app unless every Mach-O file in it is signed with the hardened runtime, and Grov Keys finds its
       # Secure Enclave key only through the keychain group in its entitlements.
       - name: Sign the app the way a release does
         run: |

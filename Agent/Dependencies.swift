@@ -1,5 +1,5 @@
 import Foundation
-import SignetKit
+import GrovKeysKit
 
 class Dependencies {
     static let all = Dependencies()

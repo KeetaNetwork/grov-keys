@@ -7,16 +7,16 @@ import Foundation
   import Darwin
 #endif
 
-/// Signet's SSH agent on a Unix socket, served by whichever Signet runs (signet-update-brief.md
-/// step 3): `start()` serves the socket when nothing answers there and stands by when another
-/// Signet does, `watch(every:)` takes over once that one quits, and `stop()` releases the socket.
+/// The app's SSH agent on a Unix socket, served by whichever app runs:
+/// `start()` serves the socket when nothing answers there and stands by when another
+/// app does, `watch(every:)` takes over once that one quits, and `stop()` releases the socket.
 /// So the standalone app and Workspace for Mac can be installed side by side.
-public final class SignetSocket: @unchecked Sendable {
+public final class GrovKeysSocket: @unchecked Sendable {
   public enum State: Sendable, Equatable {
     case stopped
-    /// This Signet answers on the socket.
+    /// This app answers on the socket.
     case serving
-    /// Another Signet answers on the socket; this one waits.
+    /// Another app answers on the socket; this one waits.
     case standingBy
   }
 
@@ -29,7 +29,7 @@ public final class SignetSocket: @unchecked Sendable {
   private var watcher: DispatchSourceTimer?
   private var _state = State.stopped
   private var _onChange: (@Sendable (State) -> Void)?
-  private let notifications = DispatchQueue(label: "signet.socket.state")
+  private let notifications = DispatchQueue(label: "grovkeys..state")
 
   public init(path: String, agent: SSHAgent) {
     self.path = path
@@ -46,7 +46,7 @@ public final class SignetSocket: @unchecked Sendable {
     set { lock.withLock { _onChange = newValue } }
   }
 
-  /// Serves the socket unless another Signet answers there, in which case this one stands by.
+  /// Serves the socket unless another app answers there, in which case this one stands by.
   /// Calling it again while standing by takes over if the other has gone.
   @discardableResult
   public func start() throws -> State {
@@ -58,9 +58,9 @@ public final class SignetSocket: @unchecked Sendable {
     lock.unlock()
 
     try Self.makeFolder(for: path)
-    // Two Signets starting together must not both clear the path and bind it.
+    // Two apps starting together must not both clear the path and bind it.
     let claim = open(path + ".lock", O_CREAT | O_RDWR, 0o600)
-    guard claim >= 0 else { throw SignetError.system("open", errno) }
+    guard claim >= 0 else { throw GrovKeysError.system("open", errno) }
     defer { close(claim) }
     flock(claim, LOCK_EX)
     defer { flock(claim, LOCK_UN) }
@@ -70,21 +70,21 @@ public final class SignetSocket: @unchecked Sendable {
     var st = stat()
     if lstat(path, &st) == 0 {
       let kind = st.st_mode & S_IFMT
-      guard kind == S_IFSOCK || kind == S_IFLNK else { throw SignetError.system("replace \(path)", EEXIST) }
+      guard kind == S_IFSOCK || kind == S_IFLNK else { throw GrovKeysError.system("replace \(path)", EEXIST) }
       unlink(path)
     }
     let fd = try Self.socketFD()
     do {
       try Self.withAddress(path) { addr, len in
-        guard bind(fd, addr, len) == 0 else { throw SignetError.system("bind", errno) }
+        guard bind(fd, addr, len) == 0 else { throw GrovKeysError.system("bind", errno) }
       }
       chmod(path, 0o600)
-      guard listen(fd, 16) == 0 else { throw SignetError.system("listen", errno) }
+      guard listen(fd, 16) == 0 else { throw GrovKeysError.system("listen", errno) }
     } catch {
       close(fd)
       throw error
     }
-    guard stat(path, &st) == 0 else { close(fd); throw SignetError.system("stat", errno) }
+    guard stat(path, &st) == 0 else { close(fd); throw GrovKeysError.system("stat", errno) }
 
     let loop = SocketLoop(listener: fd, agent: agent)
     lock.withLock {
@@ -99,7 +99,7 @@ public final class SignetSocket: @unchecked Sendable {
   /// While standing by, checks every `interval` seconds whether the socket is free, and serves it
   /// once it is.
   public func watch(every interval: TimeInterval) {
-    let timer = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "signet.socket.watch"))
+    let timer = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "grovkeys..watch"))
     timer.schedule(deadline: .now() + interval, repeating: interval)
     timer.setEventHandler { [weak self] in
       guard let self, self.state == .standingBy else { return }
@@ -112,7 +112,7 @@ public final class SignetSocket: @unchecked Sendable {
     timer.resume()
   }
 
-  /// Stops serving or standing by, and removes the socket if it is still this Signet's.
+  /// Stops serving or standing by, and removes the socket if it is still this one's.
   public func stop() {
     lock.lock()
     let loop = running, fd = listener, mine = bound, timer = watcher
@@ -141,16 +141,16 @@ public final class SignetSocket: @unchecked Sendable {
       let kind = st.st_mode & S_IFMT
       if kind == S_IFLNK, (try? FileManager.default.destinationOfSymbolicLink(atPath: legacy)) == path { return }
       if kind == S_IFSOCK, Self.answers(at: legacy) { return }
-      guard kind == S_IFSOCK || kind == S_IFLNK else { throw SignetError.system("replace \(legacy)", EEXIST) }
+      guard kind == S_IFSOCK || kind == S_IFLNK else { throw GrovKeysError.system("replace \(legacy)", EEXIST) }
       unlink(legacy)
     } else {
       try Self.makeFolder(for: legacy)
     }
-    guard symlink(path, legacy) == 0 else { throw SignetError.system("symlink", errno) }
+    guard symlink(path, legacy) == 0 else { throw GrovKeysError.system("symlink", errno) }
   }
 
   /// Whether an SSH agent answers on the socket at `path`. One that accepts but is slow to answer
-  /// counts as answering, so a busy Signet is never replaced.
+  /// counts as answering, so a busy Grov Keys is never replaced.
   public static func answers(at path: String) -> Bool {
     guard let fd = try? socketFD() else { return false }
     defer { close(fd) }
@@ -191,7 +191,7 @@ public final class SignetSocket: @unchecked Sendable {
     #else
       let fd = socket(AF_UNIX, SOCK_STREAM, 0)
     #endif
-    guard fd >= 0 else { throw SignetError.system("socket", errno) }
+    guard fd >= 0 else { throw GrovKeysError.system("socket", errno) }
     closeOnExec(fd)
     #if canImport(Darwin)
       var on: Int32 = 1
@@ -204,7 +204,7 @@ public final class SignetSocket: @unchecked Sendable {
     var addr = sockaddr_un()
     addr.sun_family = sa_family_t(AF_UNIX)
     let bytes = Array(path.utf8)
-    guard bytes.count < MemoryLayout.size(ofValue: addr.sun_path) else { throw SignetError.pathTooLong(path) }
+    guard bytes.count < MemoryLayout.size(ofValue: addr.sun_path) else { throw GrovKeysError.pathTooLong(path) }
     withUnsafeMutableBytes(of: &addr.sun_path) { buf in
       for (i, b) in bytes.enumerated() { buf[i] = b }
     }
@@ -252,12 +252,12 @@ final class SocketLoop: @unchecked Sendable {
         // queue while the process's other threads look busy (Swift concurrency's, blocked on
         // I/O), and the request would wait, unanswered, behind them.
         let connection = Thread { [agent] in Self.serve(c, agent: agent) }
-        connection.name = "signet.connection"
+        connection.name = "grovkeys."
         connection.start()
       }
       done.signal()
     }
-    t.name = "signet.socket"
+    t.name = "grovkeys."
     t.start()
   }
 
@@ -334,7 +334,7 @@ private func Glibc_or_Darwin_send(_ fd: Int32, _ p: UnsafeRawPointer, _ n: Int, 
 
 /// Keeps `fd` out of processes started later (git, ssh-keygen, GnuPG and its agent). On macOS a
 /// child otherwise inherits every descriptor: one holding the socket keeps it answering after
-/// Signet quits, and one holding a pipe's end keeps its reader from ever seeing the end.
+/// Grov Keys quits, and one holding a pipe's end keeps its reader from ever seeing the end.
 func closeOnExec(_ fd: Int32) {
   _ = fcntl(fd, F_SETFD, fcntl(fd, F_GETFD) | FD_CLOEXEC)
 }

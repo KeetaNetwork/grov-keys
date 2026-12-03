@@ -6,7 +6,7 @@
 
   /// The device's keys in the Secure Enclave, found by Keeta Agent's key tag in its keychain access
   /// group. Workspace for Mac, signed by the same Apple team and listing the same group, finds the
-  /// same key, so nobody gets a second one (signet-update-brief.md, "Must not change").
+  /// same key, so nobody gets a second one.
   public final class SecureEnclaveKeyStore: @unchecked Sendable {
     /// How Keeta Agent tagged its key; changing it strands existing keys.
     public static let keyTag = "com.keeta.agent.key"
@@ -47,7 +47,7 @@
         else { return nil }
         let label = item[kSecAttrApplicationLabel] as? Data ?? Data()
         return SecureEnclaveKey(
-          id: label.base64EncodedString(), name: item[kSecAttrLabel] as? String ?? "Signet", publicKey: x963,
+          id: label.base64EncodedString(), name: item[kSecAttrLabel] as? String ?? "Grov Keys", publicKey: x963,
           tag: tag, accessGroup: accessGroup)
       }
     }
@@ -75,7 +75,7 @@
         throw error!.takeRetainedValue() as Error
       }
       guard let pub = SecKeyCopyPublicKey(key), let x963 = SecKeyCopyExternalRepresentation(pub, nil) as Data? else {
-        throw SignetError.notP256
+        throw GrovKeysError.notP256
       }
       return keys().first { $0.publicKey == x963 }
         ?? SecureEnclaveKey(id: "", name: name, publicKey: x963, tag: tag, accessGroup: accessGroup)
@@ -84,7 +84,7 @@
 
   /// One Secure Enclave key. Signing asks for Touch ID, and a second request within a few seconds
   /// (git signs a commit, then a push asks again) reuses the same approval.
-  public final class SecureEnclaveKey: SignetKey, @unchecked Sendable {
+  public final class SecureEnclaveKey: DeviceKey, @unchecked Sendable {
     public let id: String
     public let name: String
     public let publicKey: Data
@@ -133,13 +133,13 @@
       var found: CFTypeRef?
       let status = SecItemCopyMatching(query as CFDictionary, &found)
       guard status == errSecSuccess, let refs = found as? [SecKey] else {
-        throw SignetError.system("SecItemCopyMatching", status)
+        throw GrovKeysError.system("SecItemCopyMatching", status)
       }
       guard
         let key = refs.first(where: {
           SecKeyCopyPublicKey($0).flatMap { SecKeyCopyExternalRepresentation($0, nil) as Data? } == publicKey
         })
-      else { throw SignetError.system("SecItemCopyMatching", errSecItemNotFound) }
+      else { throw GrovKeysError.system("SecItemCopyMatching", errSecItemNotFound) }
 
       var error: Unmanaged<CFError>?
       guard let der = SecKeyCreateSignature(key, .ecdsaSignatureDigestX962, digest as CFData, &error) as Data? else {

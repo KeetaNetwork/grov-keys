@@ -12,7 +12,7 @@ struct KeetaAgentApp: App {
     var body: some Scene {
         WindowGroup {
             EmptyView()
-                .handlesExternalEvents(preferring: ["keeta-agent"], allowing: ["keeta-agent"])
+                .handlesExternalEvents(preferring: ["grov-keys"], allowing: ["grov-keys"])
                 .onOpenURL(perform: appDelegate.handle(url:))
         }
         .commands { CommandGroup(replacing: .newItem, addition: { }) }

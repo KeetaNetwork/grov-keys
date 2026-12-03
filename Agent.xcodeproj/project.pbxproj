@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		5161A0000000000000000003 /* SignetKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5161A0000000000000000002 /* SignetKit */; };
+		5161A0000000000000000003 /* GrovKeysKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5161A0000000000000000002 /* GrovKeysKit */; };
 		02577371291B565E003E0889 /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02577370291B565E003E0889 /* Storage.swift */; };
 		02577373291B5687003E0889 /* AgentUser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02577372291B5687003E0889 /* AgentUser.swift */; };
 		026503322920CA4600663A78 /* GenerateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 026503312920CA4600663A78 /* GenerateView.swift */; };
@@ -112,7 +112,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				02780063291A6DBF00B8BA11 /* keeta-secure-storage in Frameworks */,
-				5161A0000000000000000003 /* SignetKit in Frameworks */,
+				5161A0000000000000000003 /* GrovKeysKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -297,7 +297,7 @@
 			name = Agent;
 			packageProductDependencies = (
 				02780062291A6DBF00B8BA11 /* keeta-secure-storage */,
-				5161A0000000000000000002 /* SignetKit */,
+				5161A0000000000000000002 /* GrovKeysKit */,
 			);
 			productName = "keeta-secretive";
 			productReference = AEB3919F29146F40006A0F88 /* Agent.app */;
@@ -728,10 +728,10 @@
 			package = 02780061291A6DBF00B8BA11 /* XCRemoteSwiftPackageReference "keeta-storage" */;
 			productName = "keeta-secure-storage";
 		};
-		5161A0000000000000000002 /* SignetKit */ = {
+		5161A0000000000000000002 /* GrovKeysKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 5161A0000000000000000001 /* XCLocalSwiftPackageReference "." */;
-			productName = SignetKit;
+			productName = GrovKeysKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The GPG identity's public half, kept in Signet's own folder (signet-update-brief.md step 6): the
+/// The GPG identity's public half, kept in the app's own folder: the
 /// later OpenPGP signer that replaces GnuPG needs exactly the key's creation time and fingerprint
 /// to go on signing as the same identity.
 public struct GPGIdentity: Codable, Sendable, Equatable {
@@ -34,7 +34,7 @@ public struct GPGIdentity: Codable, Sendable, Equatable {
         break
       }
     }
-    guard let found, let fingerprint = found.fingerprint else { throw SignetError.malformed }
+    guard let found, let fingerprint = found.fingerprint else { throw GrovKeysError.malformed }
     self.keyID = found.id
     self.fingerprint = fingerprint
     self.created = found.created

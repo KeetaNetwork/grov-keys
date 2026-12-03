@@ -40,7 +40,7 @@ if [ -d "$app/Contents/Frameworks" ]; then
 fi
 
 # Then the app, last, since its signature seals everything inside it.
-entitlements=$(mktemp -t signet-entitlements)
+entitlements=$(mktemp -t grov-keys-entitlements)
 trap 'rm -f "$entitlements"' EXIT
 sed "s/\$(AppIdentifierPrefix)/$team./g" "$here/../Agent/keeta_secretive.entitlements" > "$entitlements"
 /usr/libexec/PlistBuddy \

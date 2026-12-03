@@ -3,13 +3,13 @@ import Foundation
 
 /// Signatures in SSH's format (OpenSSH PROTOCOL.sshsig), as `ssh-keygen -Y sign` writes them, made
 /// in-process with the device's key: Workspace's device registration signs its challenge this way
-/// in the namespace `workspace-signet` (spec 141 CG-121).
+/// in the namespace `workspace-device` (spec 141 CG-121).
 public enum SSHSignature {
   static let magic = Data("SSHSIG".utf8)
   static let hashAlgorithm = "sha512"
 
   /// The armored signature of `message` in `namespace`.
-  public static func armored(_ message: Data, namespace: String, key: any SignetKey, reason: String) throws -> String {
+  public static func armored(_ message: Data, namespace: String, key: any DeviceKey, reason: String) throws -> String {
     let publicKey = try SSHPublicKey(p256: key.publicKey)
     let signed =
       magic + SSHWire.string(namespace) + SSHWire.string("") + SSHWire.string(hashAlgorithm)

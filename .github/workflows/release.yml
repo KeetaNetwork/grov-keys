@@ -1,6 +1,6 @@
 name: Release
 
-# Grov Keys (formerly Signet), built from main on GitHub's macOS runner, signed with Keeta, Inc's Developer ID, notarized
+# Grov Keys, built from main on GitHub's macOS runner, signed with Keeta, Inc's Developer ID, notarized
 # by Apple, tagged and published as a GitHub Release with its disk image (RELEASING.md). Run by hand
 # with the version people will see. It waits for approval in the `release` environment, where the
 # certificate, the provisioning profile and the notary key live; they are never repository secrets,
@@ -41,13 +41,13 @@ jobs:
       - name: Check the environment
         env:
           HAS_CERTIFICATE: ${{ secrets.MAC_DEVELOPER_ID_CERTIFICATE != '' && secrets.MAC_DEVELOPER_ID_CERTIFICATE_PASSWORD != '' }}
-          HAS_PROFILE: ${{ secrets.SIGNET_PROVISIONING_PROFILE != '' }}
+          HAS_PROFILE: ${{ secrets.MAC_PROVISIONING_PROFILE != '' }}
           NOTARY_ISSUER_ID: ${{ secrets.MAC_NOTARY_ISSUER_ID || vars.MAC_NOTARY_ISSUER_ID }}
           HAS_NOTARY: ${{ secrets.MAC_NOTARY_KEY != '' && (secrets.MAC_NOTARY_KEY_ID != '' || vars.MAC_NOTARY_KEY_ID != '') && (secrets.MAC_NOTARY_ISSUER_ID != '' || vars.MAC_NOTARY_ISSUER_ID != '') }}
         run: |
           missing=()
           [ "$HAS_CERTIFICATE" = true ] || missing+=("MAC_DEVELOPER_ID_CERTIFICATE and its password")
-          [ "$HAS_PROFILE" = true ] || missing+=("SIGNET_PROVISIONING_PROFILE")
+          [ "$HAS_PROFILE" = true ] || missing+=("MAC_PROVISIONING_PROFILE")
           [ "$HAS_NOTARY" = true ] || missing+=("MAC_NOTARY_KEY, MAC_NOTARY_KEY_ID and MAC_NOTARY_ISSUER_ID")
           if [ ${#missing[@]} -gt 0 ]; then
             for m in "${missing[@]}"; do echo "::error::The release environment has no $m (RELEASING.md)"; done
@@ -83,13 +83,13 @@ jobs:
       # The Developer ID profile lets the app use its keychain group, where the Secure Enclave key is.
       - name: Add the provisioning profile
         env:
-          SIGNET_PROVISIONING_PROFILE: ${{ secrets.SIGNET_PROVISIONING_PROFILE }}
+          MAC_PROVISIONING_PROFILE: ${{ secrets.MAC_PROVISIONING_PROFILE }}
         run: |
-          printf '%s' "$SIGNET_PROVISIONING_PROFILE" | base64 --decode > "$APP/Contents/embedded.provisionprofile"
+          printf '%s' "$MAC_PROVISIONING_PROFILE" | base64 --decode > "$APP/Contents/embedded.provisionprofile"
           security cms -D -i "$APP/Contents/embedded.provisionprofile" > "$RUNNER_TEMP/profile.plist"
           id=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.application-identifier' "$RUNNER_TEMP/profile.plist")
           if [ "$id" != 2BG69HN56W.com.keeta.agent ]; then
-            echo "::error::SIGNET_PROVISIONING_PROFILE is for $id, not 2BG69HN56W.com.keeta.agent"
+            echo "::error::MAC_PROVISIONING_PROFILE is for $id, not 2BG69HN56W.com.keeta.agent"
             exit 1
           fi
       # A keychain of the run's own, deleted at the end, holds the certificate while codesign uses it.

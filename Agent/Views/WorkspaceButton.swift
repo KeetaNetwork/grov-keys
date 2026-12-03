@@ -1,14 +1,14 @@
 import SwiftUI
 
 /// Connect Workspace: opens Workspace's page, where the person, signed in, makes this Mac's key
-/// their Signet device. Connecting again only updates the device, so the button stays a way back
+/// their device. Connecting again only updates the device, so the button stays a way back
 /// after the key was removed in Workspace.
 struct WorkspaceButton: View {
     @Environment(\.openURL) var openURL
     
     let connected: Bool
     /// Starts a connection and gives the page to open.
-    let connect: () -> URL?
+    let connect: -> URL?
     
     var body: some View {
         Button(action: {

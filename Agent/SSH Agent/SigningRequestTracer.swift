@@ -4,7 +4,7 @@ import Security
 
 final class SigningRequestTracer {
     
-    /// The app behind the process that connected to Signet's socket, for the Touch ID prompt.
+    /// The app behind the process that connected to the app's socket, for the Touch ID prompt.
     static func processName(pid: Int32) -> String? {
         let firstInfo = process(from: pid)
 
