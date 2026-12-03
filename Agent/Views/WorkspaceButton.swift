@@ -8,7 +8,7 @@ struct WorkspaceButton: View {
     
     let connected: Bool
     /// Starts a connection and gives the page to open.
-    let connect: -> URL?
+    let connect: () -> URL?
     
     var body: some View {
         Button(action: {

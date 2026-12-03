@@ -29,7 +29,7 @@ public final class GrovKeysSocket: @unchecked Sendable {
   private var watcher: DispatchSourceTimer?
   private var _state = State.stopped
   private var _onChange: (@Sendable (State) -> Void)?
-  private let notifications = DispatchQueue(label: "grovkeys..state")
+  private let notifications = DispatchQueue(label: "grovkeys.socket.state")
 
   public init(path: String, agent: SSHAgent) {
     self.path = path
@@ -99,7 +99,7 @@ public final class GrovKeysSocket: @unchecked Sendable {
   /// While standing by, checks every `interval` seconds whether the socket is free, and serves it
   /// once it is.
   public func watch(every interval: TimeInterval) {
-    let timer = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "grovkeys..watch"))
+    let timer = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "grovkeys.socket.watch"))
     timer.schedule(deadline: .now() + interval, repeating: interval)
     timer.setEventHandler { [weak self] in
       guard let self, self.state == .standingBy else { return }
@@ -252,12 +252,12 @@ final class SocketLoop: @unchecked Sendable {
         // queue while the process's other threads look busy (Swift concurrency's, blocked on
         // I/O), and the request would wait, unanswered, behind them.
         let connection = Thread { [agent] in Self.serve(c, agent: agent) }
-        connection.name = "grovkeys."
+        connection.name = "grovkeys.connection"
         connection.start()
       }
       done.signal()
     }
-    t.name = "grovkeys."
+    t.name = "grovkeys.socket"
     t.start()
   }
 

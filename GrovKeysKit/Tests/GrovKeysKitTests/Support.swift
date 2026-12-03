@@ -117,7 +117,7 @@ extension Data {
 }
 
 /// Polls `condition` until it holds or `seconds` pass.
-func eventually(within seconds: Double, _ condition: -> Bool) -> Bool {
+func eventually(within seconds: Double, _ condition: () -> Bool) -> Bool {
   let end = Date().addingTimeInterval(seconds)
   while Date() < end {
     if condition() { return true }
