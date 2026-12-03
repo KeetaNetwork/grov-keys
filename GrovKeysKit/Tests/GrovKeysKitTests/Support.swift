@@ -3,7 +3,7 @@
 // must fit in about 100 bytes).
 import Crypto
 import Foundation
-import SignetKit
+import GrovKeysKit
 
 #if canImport(Glibc)
   import Glibc
@@ -11,8 +11,8 @@ import SignetKit
   import Darwin
 #endif
 
-/// A software P-256 key with SignetKey's contract: a raw r‖s signature over the digest it is given.
-final class MemoryKey: SignetKey, @unchecked Sendable {
+/// A software P-256 key with DeviceKey's contract: a raw r‖s signature over the digest it is given.
+final class MemoryKey: DeviceKey, @unchecked Sendable {
   let privateKey: P256.Signing.PrivateKey
   private let lock = NSLock()
   private var _reasons: [String] = []
@@ -90,7 +90,7 @@ func run(
 
 /// A fresh folder under /tmp, short enough for socket paths, removed by the caller.
 func shortTemporaryFolder() throws -> String {
-  var template = Array("/tmp/signet-XXXXXX".utf8CString)
+  var template = Array("/tmp/grovkeys-XXXXXX".utf8CString)
   guard let made = mkdtemp(&template) else { throw CocoaError(.fileWriteUnknown) }
   return String(cString: made)
 }
@@ -117,7 +117,7 @@ extension Data {
 }
 
 /// Polls `condition` until it holds or `seconds` pass.
-func eventually(within seconds: Double, _ condition: () -> Bool) -> Bool {
+func eventually(within seconds: Double, _ condition: -> Bool) -> Bool {
   let end = Date().addingTimeInterval(seconds)
   while Date() < end {
     if condition() { return true }

@@ -1,9 +1,9 @@
-// The device's key as a Keeta account (signet-update-brief.md step 8; spec 141 CG-121): its
+// The device's key as a Keeta account (spec 141 CG-121): its
 // address as the Keeta SDK writes it, and statements signed the way a secp256r1 account's
 // signature verifies, P1363 r‖s over SHA3-256 of the data.
 import Crypto
 import Foundation
-import SignetKit
+import GrovKeysKit
 import Testing
 
 private struct Vectors: Decodable {

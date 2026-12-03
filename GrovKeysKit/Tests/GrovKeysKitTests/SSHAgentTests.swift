@@ -1,8 +1,8 @@
-// Signet's SSH agent, served on a real socket and asked by OpenSSH's own tools: `ssh-add -L` lists
+// the app's SSH agent, served on a real socket and asked by OpenSSH's own tools: `ssh-add -L` lists
 // the key and `ssh-keygen -Y sign` signs with it, as git does in SSH's format.
 import Crypto
 import Foundation
-import SignetKit
+import GrovKeysKit
 import Testing
 
 @Suite(.serialized) struct SSHAgentTests {
@@ -26,7 +26,7 @@ import Testing
     let dir = try shortTemporaryFolder()
     defer { try? FileManager.default.removeItem(atPath: dir) }
     let keys = [MemoryKey(), MemoryKey()]
-    let socket = SignetSocket(path: dir + "/agent.sock", agent: SSHAgent(keys: { keys }))
+    let socket = GrovKeysSocket(path: dir + "/agent.sock", agent: SSHAgent(keys: { keys }))
     #expect(try socket.start() == .serving)
     defer { socket.stop() }
 
@@ -41,7 +41,7 @@ import Testing
     defer { try? FileManager.default.removeItem(atPath: dir) }
     let key = MemoryKey()
     let line = try SSHPublicKey(p256: key.publicKey).line
-    let socket = SignetSocket(path: dir + "/agent.sock", agent: SSHAgent(keys: { [key] }))
+    let socket = GrovKeysSocket(path: dir + "/agent.sock", agent: SSHAgent(keys: { [key] }))
     try socket.start()
     defer { socket.stop() }
     try (line + "\n").write(toFile: dir + "/key.pub", atomically: true, encoding: .utf8)
@@ -63,7 +63,7 @@ import Testing
     let dir = try shortTemporaryFolder()
     defer { try? FileManager.default.removeItem(atPath: dir) }
     let key = MemoryKey()
-    let socket = SignetSocket(
+    let socket = GrovKeysSocket(
       path: dir + "/agent.sock", agent: SSHAgent(keys: { [key] }, processName: { _ in "Tower" }))
     try socket.start()
     defer { socket.stop() }
@@ -79,7 +79,7 @@ import Testing
     let dir = try shortTemporaryFolder()
     defer { try? FileManager.default.removeItem(atPath: dir) }
     let key = MemoryKey()
-    let socket = SignetSocket(path: dir + "/agent.sock", agent: SSHAgent(keys: { [key] }))
+    let socket = GrovKeysSocket(path: dir + "/agent.sock", agent: SSHAgent(keys: { [key] }))
     try socket.start()
     defer { socket.stop() }
 
@@ -103,7 +103,7 @@ import Testing
   @Test func aKeyTheAgentDoesNotHoldIsRefused() throws {
     let dir = try shortTemporaryFolder()
     defer { try? FileManager.default.removeItem(atPath: dir) }
-    let socket = SignetSocket(path: dir + "/agent.sock", agent: SSHAgent(keys: { [MemoryKey()] }))
+    let socket = GrovKeysSocket(path: dir + "/agent.sock", agent: SSHAgent(keys: { [MemoryKey()] }))
     try socket.start()
     defer { socket.stop() }
     var request = Data([13])
@@ -114,7 +114,7 @@ import Testing
   }
 }
 
-// MARK: - The wire, written here independently of SignetKit's own writer
+// MARK: - The wire, written here independently of GrovKeysKit's own writer
 
 func sshString(_ data: Data) -> Data {
   var n = UInt32(data.count).bigEndian
