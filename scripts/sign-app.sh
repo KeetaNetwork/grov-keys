@@ -1,11 +1,11 @@
 #!/bin/bash
-# Signs Signet's app bundle inside out, as notarization needs: every Mach-O file inside it (the
+# Signs Grov Keys' app bundle inside out, as notarization needs: every Mach-O file inside it (the
 # bundled GnuPG, its libraries and any framework) and then the app itself, all with the hardened
 # runtime. The app gets its entitlements with the team's prefix filled in, plus the application and
 # team identifiers that let its Developer ID provisioning profile allow the keychain group the
 # Secure Enclave key is in (2BG69HN56W.com.keeta.agent).
 #
-#   scripts/sign-app.sh <Signet.app> <identity> [keychain]
+#   scripts/sign-app.sh <Grov Keys.app> <identity> [keychain]
 #
 # An identity of "-" signs ad hoc: CI does that to check this script without the certificate.
 set -euo pipefail

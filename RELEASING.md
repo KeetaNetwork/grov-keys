@@ -1,6 +1,6 @@
-# Releasing Signet
+# Releasing Grov Keys
 
-Signet is released from GitHub Actions by the **Release** workflow (`.github/workflows/release.yml`). It builds the app from `main` on GitHub's macOS runner, signs it with Keeta, Inc's Developer ID (team 2BG69HN56W), has Apple notarize the app and its disk image, then tags the commit `v<version>` and publishes a GitHub Release with `Signet-<version>.dmg` and its SHA-256.
+Grov Keys is released from GitHub Actions by the **Release** workflow (`.github/workflows/release.yml`). It builds the app from `main` on GitHub's macOS runner, signs it with Keeta, Inc's Developer ID (team 2BG69HN56W), has Apple notarize the app and its disk image, then tags the commit `v<version>` and publishes a GitHub Release with `Grov Keys-<version>.dmg` and its SHA-256.
 
 ## Releasing a version
 
@@ -18,7 +18,7 @@ In the repository's Settings, Environments, make an environment named `release`,
 | --- | --- | --- |
 | `MAC_DEVELOPER_ID_CERTIFICATE` | Secret | Keeta, Inc's **Developer ID Application** certificate with its private key, exported from Keychain Access as a `.p12` and base64-encoded (`base64 -i developer-id.p12`). The same one Workspace for Mac's releases use. |
 | `MAC_DEVELOPER_ID_CERTIFICATE_PASSWORD` | Secret | The password the `.p12` was exported with. |
-| `SIGNET_PROVISIONING_PROFILE` | Secret | A **Developer ID** provisioning profile for the App ID `com.keeta.agent`, base64-encoded (`base64 -i Signet.provisionprofile`). It lets Signet use its keychain group, `2BG69HN56W.com.keeta.agent`, where the Secure Enclave key is. Make it at developer.apple.com, Certificates, IDs & Profiles, Profiles, +, Developer ID. |
+| `SIGNET_PROVISIONING_PROFILE` | Secret | A **Developer ID** provisioning profile for the App ID `com.keeta.agent`, base64-encoded (`base64 -i GrovKeys.provisionprofile`). It lets Grov Keys use its keychain group, `2BG69HN56W.com.keeta.agent`, where the Secure Enclave key is. Make it at developer.apple.com, Certificates, IDs & Profiles, Profiles, +, Developer ID. |
 | `MAC_NOTARY_KEY` | Secret | An App Store Connect API key's `.p8` file, whole, with the Developer role, which `notarytool` notarizes with. |
 | `MAC_NOTARY_KEY_ID` | Variable or secret | That key's Key ID. |
 | `MAC_NOTARY_ISSUER_ID` | Variable or secret | The Issuer ID shown above App Store Connect's keys. |
@@ -29,4 +29,4 @@ The `Signet` workflow builds the app unsigned and signs it ad hoc with `scripts/
 
 ## Not yet
 
-Signet has no auto-updater: people download each version from the Releases page.
+Grov Keys has no auto-updater: people download each version from the Releases page.

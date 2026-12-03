@@ -10,10 +10,10 @@ struct GenerateView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AgentSpacing.large) {
             VStack(alignment: .leading, spacing: AgentSpacing.small) {
-                Text("Set up Signet")
+                Text("Set up Grov Keys")
                     .foregroundColor(KeetaColor.yellow)
                     .font(.title)
-                Text("Your name and email go on the keys Signet makes in your Mac's Secure Enclave.")
+                Text("Your name and email go on the keys Grov Keys makes in your Mac's Secure Enclave.")
                     .font(.title3)
                     .foregroundColor(KeetaColor.gray40)
                     .fixedSize(horizontal: false, vertical: true)
@@ -57,7 +57,7 @@ struct GenerateView: View {
                     .padding(.vertical, 20)
             }
             .alert(isPresented: .init(get: { error != nil }, set: { error = $0 ? error : nil })) {
-                Alert(title: Text("Signet couldn't finish"), message: Text(error ?? ""), dismissButton: .default(Text("Ok")))
+                Alert(title: Text("Grov Keys couldn't finish"), message: Text(error ?? ""), dismissButton: .default(Text("Ok")))
             }
             .buttonStyle(.plain)
             .background(KeetaColor.red)

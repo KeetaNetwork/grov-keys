@@ -51,7 +51,7 @@ jobs:
           cat test.log
           wait "$pid"
 
-  # The Signet app builds on SignetKit (unsigned: signing needs the team's certificate).
+  # The Grov Keys app builds on SignetKit (unsigned: signing needs the team's certificate).
   app:
     runs-on: macos-15
     timeout-minutes: 30

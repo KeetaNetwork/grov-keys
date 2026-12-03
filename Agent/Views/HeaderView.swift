@@ -8,7 +8,7 @@ struct HeaderView: View {
     
     var body: some View {
         HStack {
-            Text("Signet")
+            Text("Grov Keys")
                 .foregroundColor(KeetaColor.yellow)
                 .font(.largeTitle)
             

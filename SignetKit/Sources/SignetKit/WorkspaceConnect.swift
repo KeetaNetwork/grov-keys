@@ -68,8 +68,8 @@ public struct WorkspaceConnect: Sendable, Equatable {
       case "cancelled": return .refused(nil)
       case "challenge_ended": return .refused("Connecting took too long. Press Connect Workspace again.")
       case "taken": return .refused("Someone else in Workspace has already added this key.")
-      case "signet_off": return .refused("This Workspace doesn’t take Signet devices.")
-      default: return .refused("Workspace couldn’t connect Signet. Press Connect Workspace again.")
+      case "signet_off": return .refused("This Workspace doesn’t take keys from Grov Keys.")
+      default: return .refused("Workspace couldn’t connect Grov Keys. Press Connect Workspace again.")
       }
     default:
       return nil

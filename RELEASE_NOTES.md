@@ -1,9 +1,12 @@
-# Signet release notes
+# Grov Keys release notes
 
-## 3.0: Signet works with Workspace Code, not GitHub
+Grov Keys was called Signet before 3.0, and Keeta Agent before 2.0.
 
-- **Connect Workspace replaces Sync with GitHub.** It opens Workspace, where you say yes while signed in. Signet signs Workspace's one-time challenge after Touch ID, and Workspace keeps your Secure Enclave key as your Signet device, so your commits from this Mac show as signed with Keeta. Signet never holds a Workspace token.
-- **Signet no longer signs in to GitHub or adds keys there.** Keys and approvals an earlier Signet added to your GitHub account stay there until you remove them. Your keys and git's settings on this Mac stay as they are.
+## 3.0: Signet is now Grov Keys, and works with Workspace Code, not GitHub
+
+- **The new name.** Signet is now Grov Keys, with a new icon in the menu bar and in Applications. It keeps the same app identity, the same Secure Enclave key, the same socket and your Workspace connection. After you install Grov Keys, quit Signet and move it to the Trash.
+- **Connect Workspace replaces Sync with GitHub.** It opens Workspace, where you say yes while signed in. Grov Keys signs Workspace's one-time challenge after Touch ID, and Workspace keeps your Secure Enclave key as this Mac's signing key, so your commits from this Mac show as signed with Keeta. Grov Keys never holds a Workspace token.
+- **Grov Keys no longer signs in to GitHub or adds keys there.** Keys and approvals an earlier Signet added to your GitHub account stay there until you remove them. Your keys and git's settings on this Mac stay as they are.
 - **Only the connection this Mac started signs anything**, and only Workspace's registration challenge, in its own namespace. A link someone else sends you gets no signature.
 
 ## 2.1: GitHub sign-in through Workspace

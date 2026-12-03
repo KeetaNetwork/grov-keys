@@ -123,7 +123,7 @@ final class KeetaAgent: ObservableObject {
     /// Workspace, says yes. Nil until the key is made.
     func startConnect() -> URL? {
         guard let line = sshKey?.value else { return nil }
-        let connect = WorkspaceConnect(publicKey: line, title: "Signet " + (serialNumber() ?? "Mac"))
+        let connect = WorkspaceConnect(publicKey: line, title: "Grov Keys " + (serialNumber() ?? "Mac"))
         connecting = connect
         return connect.url
     }
@@ -138,7 +138,7 @@ final class KeetaAgent: ObservableObject {
         case .sign(let challenge):
             guard let key = secureEnclave.keys().first(where: { (try? SSHPublicKey(p256: $0.publicKey).line) == connect.publicKey }) else {
                 connecting = nil
-                connectRefusal = "Signet couldn’t find this Mac’s key. Press Connect Workspace again."
+                connectRefusal = "Grov Keys couldn’t find this Mac’s key. Press Connect Workspace again."
                 return
             }
             // Touch ID asks before the key signs, so the signing waits off the main thread.
@@ -149,7 +149,7 @@ final class KeetaAgent: ObservableObject {
                 } catch {
                     await MainActor.run {
                         self.connecting = nil
-                        self.connectRefusal = "Signet didn’t sign, so Workspace isn’t connected. Press Connect Workspace again."
+                        self.connectRefusal = "Grov Keys didn’t sign, so Workspace isn’t connected. Press Connect Workspace again."
                     }
                 }
             }

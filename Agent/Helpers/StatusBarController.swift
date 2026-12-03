@@ -12,7 +12,7 @@ final class StatusBarController {
 
         if let mainItemButton = mainItem.button {
             mainItemButton.image = NSImage(named: "statusbar")
-            mainItemButton.image?.size = NSSize(width: 22, height: 12)
+            mainItemButton.image?.size = NSSize(width: 18, height: 18)
             mainItemButton.image?.isTemplate = true
             
             mainItemButton.action = #selector(togglePopover(sender:))
