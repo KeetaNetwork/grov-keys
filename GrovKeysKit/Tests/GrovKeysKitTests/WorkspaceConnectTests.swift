@@ -92,14 +92,13 @@ import Testing
     #expect(
       connect.step(of: URL(string: "grov-keys://refused?state=\(s)&error=taken")!)
         == .refused("Someone else in Workspace has already added this key."))
-    for code in ["devices_off", "failed", "something_new"] {
-      if case .refused(let words)? = connect.step(of: URL(string: "grov-keys://refused?state=\(s)&error=\(code)")!) {
-        // The app is Grov Keys now; a refusal names it, never its old name.
-        #expect(words?.contains("Grov Keys") == true)
-        #expect(words?.contains("Grov Keys") == false)
-      } else {
-        Issue.record("\(code) wasn't a refusal")
-      }
+    #expect(
+      connect.step(of: URL(string: "grov-keys://refused?state=\(s)&error=devices_off")!)
+        == .refused("This Workspace doesn’t take keys from Grov Keys."))
+    for code in ["failed", "something_new"] {
+      #expect(
+        connect.step(of: URL(string: "grov-keys://refused?state=\(s)&error=\(code)")!)
+          == .refused("Workspace couldn’t connect Grov Keys. Press Connect Workspace again."))
     }
   }
 }
