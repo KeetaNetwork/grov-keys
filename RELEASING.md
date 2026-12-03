@@ -1,6 +1,6 @@
 # Releasing Grov Keys
 
-Grov Keys is released from GitHub Actions by the **Release** workflow (`.github/workflows/release.yml`). It builds the app from `main` on GitHub's macOS runner, signs it with Keeta, Inc's Developer ID (team 2BG69HN56W), has Apple notarize the app and its disk image, then tags the commit `v<version>` and publishes a GitHub Release with `Grov Keys-<version>.dmg` and its SHA-256.
+Grov Keys is released from GitHub Actions by the **Release** workflow (`.github/workflows/release.yml`). It builds the app from `main` on GitHub's macOS runner, signs it with Keeta, Inc's Developer ID (team 2BG69HN56W), has Apple notarize the app and its disk image, then tags the commit `v<version>` and publishes a GitHub Release with `Grov-Keys-<version>.dmg` and its SHA-256.
 
 ## Releasing a version
 
