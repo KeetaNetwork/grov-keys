@@ -5,7 +5,7 @@ Grov Keys is released from GitHub Actions by the **Release** workflow (`.github/
 ## Releasing a version
 
 1. Add the version's section at the top of `RELEASE_NOTES.md` on `main`. The release's notes are that newest section.
-2. In Actions, run **Release** on `main` with the version, such as `3.0.0`.
+2. In Actions, run **Release** on `main` with the version, such as `2.2.0`.
 3. Approve the run when the `release` environment asks.
 
 A version is released once: the workflow refuses a version that is already tagged.
