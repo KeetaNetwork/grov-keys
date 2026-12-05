@@ -15,8 +15,8 @@ struct KeetaButton: View {
             guard let keetaUrl = URL(string: "https://keeta.com") else { return }
             openURL(keetaUrl)
         } label: {
-            Image("Powered")
-                .resizable()
+            Text("Grov by Keeta, Inc")
+                .foregroundColor(GrovColor.byline)
                 .scaledToFit()
                 .frame(width: 113, height: 24)
         }
