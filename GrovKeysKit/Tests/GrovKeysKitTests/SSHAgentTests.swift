@@ -100,6 +100,31 @@ import Testing
     #expect(key.verifies(raw, digest: digest))
   }
 
+  /// The menu bar turns signal orange while a request waits on Touch ID, and back once the key has
+  /// answered, whether it signed or the person denied it.
+  @Test func theAgentSaysWhileARequestWaitsOnTheKey() throws {
+    let dir = try shortTemporaryFolder()
+    defer { try? FileManager.default.removeItem(atPath: dir) }
+    let log = Log()
+    let signs = LoggedKey(log: log), denies = LoggedKey(log: log, denies: true)
+    let socket = GrovKeysSocket(
+      path: dir + "/agent.sock",
+      agent: SSHAgent(keys: { [signs, denies] }, waiting: { log.add($0 ? "waiting" : "answered") }))
+    try socket.start()
+    defer { socket.stop() }
+
+    for key in [signs, denies] {
+      var request = Data([13])
+      request.append(sshString(try SSHPublicKey(p256: key.publicKey).blob))
+      request.append(sshString(Data("data".utf8)))
+      request.append(contentsOf: [0, 0, 0, 0])
+      _ = try exchange(dir + "/agent.sock", request)
+    }
+    _ = try exchange(dir + "/agent.sock", Data([11]))
+
+    #expect(log.entries == ["waiting", "signed", "answered", "waiting", "denied", "answered"])
+  }
+
   @Test func aKeyTheAgentDoesNotHoldIsRefused() throws {
     let dir = try shortTemporaryFolder()
     defer { try? FileManager.default.removeItem(atPath: dir) }
@@ -111,6 +136,31 @@ import Testing
     request.append(sshString(Data("data".utf8)))
     request.append(contentsOf: [0, 0, 0, 0])
     #expect(try exchange(dir + "/agent.sock", request) == Data([5]))
+  }
+}
+
+/// What happened, in order, across the agent and the keys it asked.
+final class Log: @unchecked Sendable {
+  private let lock = NSLock()
+  private var _entries: [String] = []
+  var entries: [String] { lock.withLock { _entries } }
+  func add(_ entry: String) { lock.withLock { _entries.append(entry) } }
+}
+
+/// A key that logs each signature it is asked for, and signs it or, as a denied Touch ID does, fails.
+final class LoggedKey: DeviceKey, @unchecked Sendable {
+  private let key = MemoryKey()
+  private let log: Log
+  private let denies: Bool
+  init(log: Log, denies: Bool = false) {
+    self.log = log
+    self.denies = denies
+  }
+  var publicKey: Data { key.publicKey }
+  func signature(forDigest digest: Data, reason: String) throws -> Data {
+    log.add(denies ? "denied" : "signed")
+    if denies { throw GrovKeysError.system("SecKeyCreateSignature", EPERM) }
+    return try key.signature(forDigest: digest, reason: reason)
   }
 }
 

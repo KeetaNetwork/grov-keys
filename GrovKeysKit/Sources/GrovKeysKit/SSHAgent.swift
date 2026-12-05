@@ -6,13 +6,20 @@ import Foundation
 public final class SSHAgent: Sendable {
   private let keys: @Sendable () -> [any DeviceKey]
   private let processName: (@Sendable (Int32) -> String?)?
+  private let waiting: (@Sendable (Bool) -> Void)?
 
   /// - Parameters:
   ///   - keys: The keys to serve, read at each request (a key made later is served at once).
   ///   - processName: The app behind a connection's process id, for the Touch ID prompt.
-  public init(keys: @escaping @Sendable () -> [any DeviceKey], processName: (@Sendable (Int32) -> String?)? = nil) {
+  ///   - waiting: Told `true` when a sign request goes to a key (which may ask for Touch ID) and
+  ///     `false` once the key has answered, signed or not. Called on the connection's thread.
+  public init(
+    keys: @escaping @Sendable () -> [any DeviceKey], processName: (@Sendable (Int32) -> String?)? = nil,
+    waiting: (@Sendable (Bool) -> Void)? = nil
+  ) {
     self.keys = keys
     self.processName = processName
+    self.waiting = waiting
   }
 
   enum Message: UInt8 {
@@ -46,6 +53,8 @@ public final class SSHAgent: Sendable {
         }
         let digest = flags & Self.rawDigestFlag != 0 ? data : Data(SHA256.hash(data: data))
         guard digest.count == 32 else { return Data([Message.failure.rawValue]) }
+        waiting?(true)
+        defer { waiting?(false) }
         let raw = try key.signature(forDigest: digest, reason: reason(peer))
         return Data([Message.signResponse.rawValue]) + SSHWire.string(try SSHWire.ecdsaSignature(raw: raw))
       default:
