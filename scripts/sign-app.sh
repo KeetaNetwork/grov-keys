@@ -42,7 +42,7 @@ fi
 # Then the app, last, since its signature seals everything inside it.
 entitlements=$(mktemp -t grov-keys-entitlements)
 trap 'rm -f "$entitlements"' EXIT
-sed "s/\$(AppIdentifierPrefix)/$team./g" "$here/../Agent/keeta_secretive.entitlements" > "$entitlements"
+sed "s/\$(AppIdentifierPrefix)/$team./g" "$here/../Grov Keys/keeta_secretive.entitlements" > "$entitlements"
 /usr/libexec/PlistBuddy \
   -c "Add :com.apple.application-identifier string $team.$bundle_id" \
   -c "Add :com.apple.developer.team-identifier string $team" \

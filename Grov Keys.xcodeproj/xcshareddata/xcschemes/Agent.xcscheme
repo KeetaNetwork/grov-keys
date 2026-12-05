@@ -17,7 +17,7 @@
                BlueprintIdentifier = "AEB3919E29146F40006A0F88"
                BuildableName = "Agent.app"
                BlueprintName = "Agent"
-               ReferencedContainer = "container:Grov keys.xcodeproj">
+               ReferencedContainer = "container:Grov Keys.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -36,7 +36,7 @@
                BlueprintIdentifier = "AEB391AF29146F41006A0F88"
                BuildableName = "AgentTests.xctest"
                BlueprintName = "AgentTests"
-               ReferencedContainer = "container:Grov keys.xcodeproj">
+               ReferencedContainer = "container:Grov Keys.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -47,7 +47,7 @@
                BlueprintIdentifier = "AEB391B929146F41006A0F88"
                BuildableName = "keeta-secretiveUITests.xctest"
                BlueprintName = "keeta-secretiveUITests"
-               ReferencedContainer = "container:Grov keys.xcodeproj">
+               ReferencedContainer = "container:Grov Keys.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -69,7 +69,7 @@
             BlueprintIdentifier = "AEB3919E29146F40006A0F88"
             BuildableName = "Agent.app"
             BlueprintName = "Agent"
-            ReferencedContainer = "container:Grov keys.xcodeproj">
+            ReferencedContainer = "container:Grov Keys.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -86,7 +86,7 @@
             BlueprintIdentifier = "AEB3919E29146F40006A0F88"
             BuildableName = "Agent.app"
             BlueprintName = "Agent"
-            ReferencedContainer = "container:Grov keys.xcodeproj">
+            ReferencedContainer = "container:Grov Keys.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

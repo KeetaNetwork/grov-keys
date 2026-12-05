@@ -1,5 +1,5 @@
 // swift-tools-version: 6.0
-// GrovKeysKit: the app's core, shared by the Grov Keys app (Agent.xcodeproj) and Workspace for
+// GrovKeysKit: the app's core, shared by the Grov Keys app (Grov Keys.xcodeproj) and Workspace for
 // Mac. Everything but the Secure Enclave builds and is tested on Linux too, against the real
 // OpenSSH and git tools; the Secure Enclave key (SecureEnclaveKey.swift) is macOS only.
 import PackageDescription

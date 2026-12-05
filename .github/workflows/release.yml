@@ -75,7 +75,7 @@ jobs:
       # on every pull request.
       - name: Build
         run: |
-          xcodebuild -project Agent.xcodeproj -scheme Agent -configuration Release -destination 'platform=macOS' \
+          xcodebuild -project "Grov Keys.xcodeproj" -scheme Agent -configuration Release -destination 'platform=macOS' \
             -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" build
           rm -rf "$APP"

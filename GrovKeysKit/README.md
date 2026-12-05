@@ -1,6 +1,6 @@
 # GrovKeysKit
 
-The core of Grov Keys as a Swift package, shared by the Grov Keys app (`Agent.xcodeproj`) and Workspace for Mac, which depends on it at a pinned version.
+The core of Grov Keys as a Swift package, shared by the Grov Keys app (`Grov Keys.xcodeproj`) and Workspace for Mac, which depends on it at a pinned version.
 
 - `DeviceKey.swift`: the one thing a device key does, sign a 32-byte digest. `SecureEnclaveKey.swift` (macOS) finds Keeta Agent's key by its tag `com.keeta.agent.key` in the keychain group `2BG69HN56W.com.keeta.agent`, or makes one.
 - `SSHAgent.swift`, `GrovKeysSocket.swift`, `GrovKeysPaths.swift`: the SSH agent on `~/Library/GrovKeys/agent.sock`, served by whichever app runs; another app stands by and takes over when the first quits. Keeta Agent's old path `~/Library/KeetaAgent/Data/socket.ssh` leads to it.

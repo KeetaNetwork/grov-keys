@@ -57,7 +57,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -project Agent.xcodeproj -scheme Agent -configuration Release -destination 'platform=macOS' -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO build
+      - run: xcodebuild -project "Grov Keys.xcodeproj" -scheme Agent -configuration Release -destination 'platform=macOS' -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO build
       # The release workflow's signing, ad hoc since CI has no certificate: notarization refuses an
       # app unless every Mach-O file in it is signed with the hardened runtime, and Grov Keys finds its
       # Secure Enclave key only through the keychain group in its entitlements.
