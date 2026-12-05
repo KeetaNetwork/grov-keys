@@ -17,6 +17,4 @@ struct GrovColor {
     static let signal = Color("GrovSignal")
     /// Done: Workspace connected.
     static let ok = Color("GrovOk")
-    /// The "Grov by Keeta, Inc" line at the foot of the window.
-    static let byline = Color("GrovByline")
 }

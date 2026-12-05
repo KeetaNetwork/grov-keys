@@ -7,13 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		5161A0000000000000000003 /* GrovKeysKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5161A0000000000000000002 /* GrovKeysKit */; };
 		02577371291B565E003E0889 /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02577370291B565E003E0889 /* Storage.swift */; };
 		02577373291B5687003E0889 /* AgentUser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02577372291B5687003E0889 /* AgentUser.swift */; };
 		026503322920CA4600663A78 /* GenerateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 026503312920CA4600663A78 /* GenerateView.swift */; };
 		02780041291A28F000B8BA11 /* Color.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02780040291A28F000B8BA11 /* Color.swift */; };
 		0278004A291A615500B8BA11 /* KeyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02780049291A615500B8BA11 /* KeyView.swift */; };
-		0278004C291A658B00B8BA11 /* KeetaButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0278004B291A658B00B8BA11 /* KeetaButton.swift */; };
+		0278004C291A658B00B8BA11 /* GrovButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0278004B291A658B00B8BA11 /* GrovButton.swift */; };
 		0278004E291A65F000B8BA11 /* WorkspaceButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0278004D291A65F000B8BA11 /* WorkspaceButton.swift */; };
 		02780052291A663700B8BA11 /* HeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02780051291A663700B8BA11 /* HeaderView.swift */; };
 		02780054291A68F500B8BA11 /* GPGKeyHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02780053291A68F500B8BA11 /* GPGKeyHeader.swift */; };
@@ -28,8 +27,9 @@
 		02D9C586291E0D4D00586CEB /* GPGKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02D9C585291E0D4D00586CEB /* GPGKey.swift */; };
 		02D9C58A291E139600586CEB /* AgentSpacing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02D9C589291E139600586CEB /* AgentSpacing.swift */; };
 		02FB222C292979960010B73C /* LaunchAtLogin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FB222B292979960010B73C /* LaunchAtLogin.swift */; };
+		5161A0000000000000000003 /* GrovKeysKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5161A0000000000000000002 /* GrovKeysKit */; };
 		AE75C4EA292076300087A584 /* GPGUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE75C4E9292076300087A584 /* GPGUtil.swift */; };
-		AE75C4EE2922083B0087A584 /* KeetaAgent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE75C4ED2922083B0087A584 /* KeetaAgent.swift */; };
+		AE75C4EE2922083B0087A584 /* GrovAgent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE75C4ED2922083B0087A584 /* GrovAgent.swift */; };
 		AE75C4F02922CDC80087A584 /* SigningRequestTracer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE75C4EF2922CDC80087A584 /* SigningRequestTracer.swift */; };
 		AE75C4F22922D00C0087A584 /* SigningRequestProvenance.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE75C4F12922D00C0087A584 /* SigningRequestProvenance.swift */; };
 		AE8D4F14291C372C00D91FAE /* ConfigWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE8D4F13291C372C00D91FAE /* ConfigWriter.swift */; };
@@ -67,7 +67,7 @@
 		02780040291A28F000B8BA11 /* Color.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Color.swift; sourceTree = "<group>"; };
 		02780045291A4FB200B8BA11 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		02780049291A615500B8BA11 /* KeyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyView.swift; sourceTree = "<group>"; };
-		0278004B291A658B00B8BA11 /* KeetaButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeetaButton.swift; sourceTree = "<group>"; };
+		0278004B291A658B00B8BA11 /* GrovButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrovButton.swift; sourceTree = "<group>"; };
 		0278004D291A65F000B8BA11 /* WorkspaceButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceButton.swift; sourceTree = "<group>"; };
 		02780051291A663700B8BA11 /* HeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderView.swift; sourceTree = "<group>"; };
 		02780053291A68F500B8BA11 /* GPGKeyHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPGKeyHeader.swift; sourceTree = "<group>"; };
@@ -82,7 +82,7 @@
 		02D9C589291E139600586CEB /* AgentSpacing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentSpacing.swift; sourceTree = "<group>"; };
 		02FB222B292979960010B73C /* LaunchAtLogin.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LaunchAtLogin.swift; sourceTree = "<group>"; };
 		AE75C4E9292076300087A584 /* GPGUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPGUtil.swift; sourceTree = "<group>"; };
-		AE75C4ED2922083B0087A584 /* KeetaAgent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeetaAgent.swift; sourceTree = "<group>"; };
+		AE75C4ED2922083B0087A584 /* GrovAgent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrovAgent.swift; sourceTree = "<group>"; };
 		AE75C4EF2922CDC80087A584 /* SigningRequestTracer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SigningRequestTracer.swift; sourceTree = "<group>"; };
 		AE75C4F12922D00C0087A584 /* SigningRequestProvenance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SigningRequestProvenance.swift; sourceTree = "<group>"; };
 		AE8D4F13291C372C00D91FAE /* ConfigWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigWriter.swift; sourceTree = "<group>"; };
@@ -140,7 +140,7 @@
 		02780048291A613400B8BA11 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				0278004B291A658B00B8BA11 /* KeetaButton.swift */,
+				0278004B291A658B00B8BA11 /* GrovButton.swift */,
 				0278004D291A65F000B8BA11 /* WorkspaceButton.swift */,
 				02780051291A663700B8BA11 /* HeaderView.swift */,
 				0278005B291A699A00B8BA11 /* CopyButton.swift */,
@@ -200,7 +200,7 @@
 		AEB3919629146F40006A0F88 = {
 			isa = PBXGroup;
 			children = (
-				AEB391A129146F40006A0F88 /* Agent */,
+				AEB391A129146F40006A0F88 /* Grov Keys */,
 				AE9F8B602925541300918314 /* keeta-secretiveTests */,
 				AEB391A029146F40006A0F88 /* Products */,
 			);
@@ -215,17 +215,16 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		AEB391A129146F40006A0F88 /* Agent */ = {
+		AEB391A129146F40006A0F88 /* Grov Keys */ = {
 			isa = PBXGroup;
 			children = (
 				AEB391A229146F40006A0F88 /* App.swift */,
 				AEB42B1B2928330E00DE6CB6 /* AppDelegate.swift */,
 				AEB391A429146F40006A0F88 /* ContentView.swift */,
 				AEF00416291A1AE600EA576C /* Dependencies.swift */,
-				AE75C4ED2922083B0087A584 /* KeetaAgent.swift */,
+				AE75C4ED2922083B0087A584 /* GrovAgent.swift */,
 				02FB222B292979960010B73C /* LaunchAtLogin.swift */,
 				AEB3922E2919B397006A0F88 /* GPG */,
-				AEB391DA2914747A006A0F88 /* Secrets */,
 				AEB391CD29147097006A0F88 /* SSH Agent */,
 				AEDE4EBC292D5E0E0003BD7D /* Data */,
 				02780048291A613400B8BA11 /* Views */,
@@ -236,7 +235,7 @@
 				AEB391AB29146F41006A0F88 /* keeta_secretive.entitlements */,
 				02780045291A4FB200B8BA11 /* Info.plist */,
 			);
-			path = Agent;
+			path = "Grov Keys";
 			sourceTree = "<group>";
 		};
 		AEB391CD29147097006A0F88 /* SSH Agent */ = {
@@ -246,13 +245,6 @@
 				AE75C4F12922D00C0087A584 /* SigningRequestProvenance.swift */,
 			);
 			path = "SSH Agent";
-			sourceTree = "<group>";
-		};
-		AEB391DA2914747A006A0F88 /* Secrets */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = Secrets;
 			sourceTree = "<group>";
 		};
 		AEB3922E2919B397006A0F88 /* GPG */ = {
@@ -340,7 +332,7 @@
 					};
 				};
 			};
-			buildConfigurationList = AEB3919A29146F40006A0F88 /* Build configuration list for PBXProject "Agent" */;
+			buildConfigurationList = AEB3919A29146F40006A0F88 /* Build configuration list for PBXProject "Grov Keys" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -408,7 +400,7 @@
 				AE8D4F14291C372C00D91FAE /* ConfigWriter.swift in Sources */,
 				0278004E291A65F000B8BA11 /* WorkspaceButton.swift in Sources */,
 				02C9FFBD2920C73A003AF470 /* SSHKeyText.swift in Sources */,
-				AE75C4EE2922083B0087A584 /* KeetaAgent.swift in Sources */,
+				AE75C4EE2922083B0087A584 /* GrovAgent.swift in Sources */,
 				02780041291A28F000B8BA11 /* Color.swift in Sources */,
 				AE9F8B5D292462F600918314 /* PreviewData.swift in Sources */,
 				02780052291A663700B8BA11 /* HeaderView.swift in Sources */,
@@ -421,7 +413,7 @@
 				02780054291A68F500B8BA11 /* GPGKeyHeader.swift in Sources */,
 				AE75C4F02922CDC80087A584 /* SigningRequestTracer.swift in Sources */,
 				02577373291B5687003E0889 /* AgentUser.swift in Sources */,
-				0278004C291A658B00B8BA11 /* KeetaButton.swift in Sources */,
+				0278004C291A658B00B8BA11 /* GrovButton.swift in Sources */,
 				026503322920CA4600663A78 /* GenerateView.swift in Sources */,
 				028637772920C29C000D978D /* SSHKey.swift in Sources */,
 				02780058291A693E00B8BA11 /* GPGKeyText.swift in Sources */,
@@ -675,7 +667,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		AEB3919A29146F40006A0F88 /* Build configuration list for PBXProject "Agent" */ = {
+		AEB3919A29146F40006A0F88 /* Build configuration list for PBXProject "Grov Keys" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AEB391C229146F41006A0F88 /* Debug */,
