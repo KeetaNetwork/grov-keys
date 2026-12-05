@@ -14,7 +14,7 @@ struct ContentView: View {
                 .padding(.bottom, AgentSpacing.large)
             
             if keetaAgent.socketState == .standingBy {
-                Text("Served by Workspace for Mac. Grov Keys takes over if it quits.")
+                Text("Served by Grov for Mac. Grov Keys takes over if it quits.")
                     .font(.callout)
                     .foregroundColor(GrovColor.dim)
                     .padding(.bottom, AgentSpacing.medium)

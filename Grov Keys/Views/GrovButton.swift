@@ -1,5 +1,5 @@
 //
-//  KeetaButton.swift
+//  GrovButton.swift
 //  Agent
 //
 //  Created by Ty Schenk on 11/8/22.
@@ -12,16 +12,14 @@ struct KeetaButton: View {
     
     var body: some View {
         Button {
-            guard let keetaUrl = URL(string: "https://keeta.com") else { return }
-            openURL(keetaUrl)
+            guard let grovUrl = URL(string: "https://grov.sh") else { return }
+            openURL(grovUrl)
         } label: {
-            Image("Powered")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 113, height: 24)
+            Text("Grov by Keeta, Inc")
+                .foregroundStyle(Color(red: 139/255, green: 137/255, blue: 137/255))
         }
         .buttonStyle(.plain)
-        .padding(.top, AgentSpacing.large)
+        .padding(.top, AgentSpacing.small)
     }
 }
 

@@ -7,7 +7,7 @@ private let hasMigratedKey = "LaunchAtLogin__hasMigrated"
 
 public enum LaunchAtLogin {
 	@available(macOS 11, *)
-	private static let logger = Logger(subsystem: "com.sindresorhus.LaunchAtLogin", category: "main")
+	private static let logger = Logger(subsystem: "com.keeta.agent.LaunchAtLogin", category: "main")
 
 	public static let kvo = KVO()
 
