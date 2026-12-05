@@ -11,9 +11,8 @@ final class StatusBarController {
         mainItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
         if let mainItemButton = mainItem.button {
-            mainItemButton.image = NSImage(named: "statusbar")
-            mainItemButton.image?.size = NSSize(width: 18, height: 18)
-            mainItemButton.image?.isTemplate = true
+            mainItemButton.image = NSImage(named: "MenuBarIcon")
+            mainItemButton.setAccessibilityLabel("Grov Keys")
             
             mainItemButton.action = #selector(togglePopover(sender:))
             mainItemButton.target = self
@@ -24,6 +23,12 @@ final class StatusBarController {
                 self.showPopover()
             }
         }
+    }
+    
+    /// The key in signal orange while a sign request waits on Touch ID; the menu bar's own
+    /// monochrome template otherwise.
+    func showKeyWaiting(_ waiting: Bool) {
+        mainItem.button?.image = NSImage(named: waiting ? "MenuBarIconActive" : "MenuBarIcon")
     }
     
     func showPopoverIfNeeded() {

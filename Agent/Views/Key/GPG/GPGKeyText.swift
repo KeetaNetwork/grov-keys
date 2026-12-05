@@ -5,7 +5,7 @@ struct GPGKeyText: View {
     
     var body: some View {
         Text(key.displayValue)
-            .foregroundColor(KeetaColor.gray40)
+            .foregroundColor(GrovColor.dim)
             .multilineTextAlignment(.leading)
             .padding(.horizontal, AgentSpacing.large)
             .padding(.bottom, AgentSpacing.large)

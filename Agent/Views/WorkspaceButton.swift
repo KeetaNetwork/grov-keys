@@ -19,7 +19,7 @@ struct WorkspaceButton: View {
             HStack(spacing: 0) {
                 if connected {
                     Image(systemName: "checkmark.circle")
-                        .foregroundColor(KeetaColor.green)
+                        .foregroundColor(GrovColor.ok)
                         .padding(.trailing, AgentSpacing.small)
                     Text("Workspace connected")
                 } else {
@@ -28,8 +28,8 @@ struct WorkspaceButton: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 15)
-            .background(KeetaColor.black)
-            .foregroundColor(KeetaColor.yellow)
+            .background(GrovColor.card)
+            .foregroundColor(GrovColor.ink)
             .cornerRadius(25)
         }
         .buttonStyle(.plain)

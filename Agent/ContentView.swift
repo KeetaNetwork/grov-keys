@@ -16,7 +16,7 @@ struct ContentView: View {
             if keetaAgent.socketState == .standingBy {
                 Text("Served by Workspace for Mac. Grov Keys takes over if it quits.")
                     .font(.callout)
-                    .foregroundColor(KeetaColor.gray40)
+                    .foregroundColor(GrovColor.dim)
                     .padding(.bottom, AgentSpacing.medium)
             }
             
@@ -31,7 +31,7 @@ struct ContentView: View {
             KeetaButton()
         }
         .padding(AgentSpacing.large)
-        .background(KeetaColor.gray)
+        .background(GrovColor.ground)
         .frame(width: 400)
         .alert(
             "Workspace isn’t connected",

@@ -31,7 +31,7 @@ struct CopyButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundColor(KeetaColor.red)
+        .foregroundColor(GrovColor.signal)
     }
 }
 

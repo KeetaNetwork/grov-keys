@@ -3,7 +3,7 @@ import SwiftUI
 struct KeyDivider: View {
     var body: some View {
         Rectangle()
-            .fill(KeetaColor.gray50)
+            .fill(GrovColor.line)
             .frame(height: 1)
             .padding(EdgeInsets(top: 0, leading: 0, bottom: AgentSpacing.large, trailing: 0))
     }

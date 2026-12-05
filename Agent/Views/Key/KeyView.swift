@@ -30,10 +30,10 @@ extension KeyView {
         VStack(alignment: .leading, spacing: 0) {
             content()
         }
-        .background(KeetaColor.black)
+        .background(GrovColor.card)
         .overlay(
             RoundedRectangle(cornerRadius: 16)
-                .stroke(KeetaColor.gray50, lineWidth: 1)
+                .stroke(GrovColor.line, lineWidth: 1)
         )
         .cornerRadius(16)
     }

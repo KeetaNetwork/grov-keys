@@ -11,37 +11,37 @@ struct GenerateView: View {
         VStack(alignment: .leading, spacing: AgentSpacing.large) {
             VStack(alignment: .leading, spacing: AgentSpacing.small) {
                 Text("Set up Grov Keys")
-                    .foregroundColor(KeetaColor.yellow)
+                    .foregroundColor(GrovColor.ink)
                     .font(.title)
                 Text("Your name and email go on the keys Grov Keys makes in your Mac's Secure Enclave.")
                     .font(.title3)
-                    .foregroundColor(KeetaColor.gray40)
+                    .foregroundColor(GrovColor.dim)
                     .fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: AgentSpacing.medium) {
                 Text("Full Name")
-                    .foregroundColor(KeetaColor.yellow)
+                    .foregroundColor(GrovColor.ink)
                     .font(.title3)
                 TextField("", text: $name)
-                    .foregroundColor(KeetaColor.yellow)
+                    .foregroundColor(GrovColor.ink)
                     .textFieldStyle(.plain)
                     .padding(.horizontal, 10)
                     .frame(height: 40)
                     .overlay(
                         RoundedRectangle(cornerRadius: 10)
-                            .stroke(KeetaColor.yellow, lineWidth: 1)
+                            .stroke(GrovColor.ink, lineWidth: 1)
                     )
                 Text("Email")
-                    .foregroundColor(KeetaColor.yellow)
+                    .foregroundColor(GrovColor.ink)
                     .font(.title3)
                 TextField("", text: $email)
-                    .foregroundColor(KeetaColor.yellow)
+                    .foregroundColor(GrovColor.ink)
                     .textFieldStyle(.plain)
                     .padding(.horizontal, 10)
                     .frame(height: 40)
                     .overlay(
                         RoundedRectangle(cornerRadius: 10)
-                            .stroke(KeetaColor.yellow, lineWidth: 1)
+                            .stroke(GrovColor.ink, lineWidth: 1)
                     )
             }
             Button {
@@ -52,7 +52,7 @@ struct GenerateView: View {
             } label: {
                 Text("Make My Keys")
                     .font(.title3)
-                    .foregroundColor(KeetaColor.black)
+                    .foregroundColor(GrovColor.card)
                     .padding(.horizontal, 20)
                     .padding(.vertical, 20)
             }
@@ -60,14 +60,14 @@ struct GenerateView: View {
                 Alert(title: Text("Grov Keys couldn't finish"), message: Text(error ?? ""), dismissButton: .default(Text("Ok")))
             }
             .buttonStyle(.plain)
-            .background(KeetaColor.red)
+            .background(GrovColor.signal)
             .cornerRadius(40)
         }
         .padding(AgentSpacing.large)
-        .background(KeetaColor.black)
+        .background(GrovColor.card)
         .overlay(
             RoundedRectangle(cornerRadius: 16)
-                .stroke(KeetaColor.gray50, lineWidth: 1)
+                .stroke(GrovColor.line, lineWidth: 1)
         )
         .cornerRadius(16)
     }

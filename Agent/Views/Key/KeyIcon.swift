@@ -22,7 +22,7 @@ struct KeyIcon: View {
                 .scaledToFit()
                 .frame(width: 24, height: 24)
             Text(keyType.title)
-                .foregroundColor(KeetaColor.yellow)
+                .foregroundColor(GrovColor.ink)
                 .font(.title3)
         }
     }

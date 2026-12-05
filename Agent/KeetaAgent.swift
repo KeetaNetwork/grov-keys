@@ -26,6 +26,10 @@ final class KeetaAgent: ObservableObject {
     @Published private(set) var socketState: GrovKeysSocket.State = .stopped
     /// Why the last Connect Workspace didn't connect, until the person has read it.
     @Published var connectRefusal: String?
+    /// Whether a sign request is waiting on this Mac's key (Touch ID), for the menu bar.
+    @Published private(set) var keyWaiting = false
+    /// Sign requests waiting on the key now; more than one connection can ask at once.
+    private var requestsWaiting = 0
     /// The connection to Workspace this app started, whose links back it is waiting for.
     private var connecting: WorkspaceConnect?
     
@@ -35,7 +39,16 @@ final class KeetaAgent: ObservableObject {
     
     private(set) lazy var socket: GrovKeysSocket = {
         let store = secureEnclave
-        let agent = SSHAgent(keys: { store.keys() as [any DeviceKey] }, processName: { SigningRequestTracer.processName(pid: $0) })
+        let agent = SSHAgent(
+            keys: { store.keys() as [any DeviceKey] },
+            processName: { SigningRequestTracer.processName(pid: $0) },
+            waiting: { [weak self] waiting in
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    self.requestsWaiting = max(0, self.requestsWaiting + (waiting ? 1 : -1))
+                    self.keyWaiting = self.requestsWaiting > 0
+                }
+            })
         return GrovKeysSocket(path: socketPath, agent: agent)
     }()
     

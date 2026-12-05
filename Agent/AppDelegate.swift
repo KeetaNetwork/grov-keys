@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import Cocoa
 import SwiftUI
@@ -5,6 +6,7 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusBar: StatusBarController?
     private var popover = NSPopover()
+    private var keyWaiting: AnyCancellable?
     
     func applicationDidFinishLaunching(_ notification: Notification) {
         hideMainWindow()
@@ -17,6 +19,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         popover.contentViewController = NSHostingController(rootView: ContentView())
         
         statusBar = StatusBarController(popover, show: Dependencies.all.storage.gpgKey == nil)
+        keyWaiting = Dependencies.all.keetaAgent.$keyWaiting
+            .removeDuplicates()
+            .sink { [weak self] in self?.statusBar?.showKeyWaiting($0) }
     }
     
     func applicationWillTerminate(_ notification: Notification) {

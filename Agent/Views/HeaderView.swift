@@ -8,9 +8,11 @@ struct HeaderView: View {
     
     var body: some View {
         HStack {
-            Text("Grov Keys")
-                .foregroundColor(KeetaColor.yellow)
-                .font(.largeTitle)
+            Image("GrovKeysLockup")
+                .resizable()
+                .scaledToFit()
+                .frame(height: 30)
+                .accessibilityLabel("Grov Keys")
             
             Spacer()
             
