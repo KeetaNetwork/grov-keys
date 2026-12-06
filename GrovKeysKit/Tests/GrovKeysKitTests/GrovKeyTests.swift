@@ -64,7 +64,7 @@ struct KeyVectors: Decodable {
       let v = try KeyVectors.load()
       let key = try MLDSA65.PrivateKey(seedRepresentation: Data(hex: v.mlDsa65.seed), publicKey: nil)
       #expect(key.publicKey.rawRepresentation.hex == v.mlDsa65.publicKey)
-      #expect(key.publicKey.isValidSignature(signature: Data(hex: v.mlDsa65.signature), for: Data(hex: v.message)))
+      #expect(key.publicKey.isValidSignature(Data(hex: v.mlDsa65.signature), for: Data(hex: v.message)))
     }
 
     /// The ML-DSA-65 key Grov Keys makes is in the Secure Enclave and signs a sign-in a grov host
@@ -83,7 +83,7 @@ struct KeyVectors: Decodable {
       let message = Data("grov-auth-v1\nhost grov.sh".utf8)
       let signature = try made.signature(for: message, reason: "test")
       let verifier = try MLDSA65.PublicKey(rawRepresentation: made.publicKey.raw)
-      #expect(verifier.isValidSignature(signature: signature, for: message))
+      #expect(verifier.isValidSignature(signature, for: message))
     }
   #endif
 }
