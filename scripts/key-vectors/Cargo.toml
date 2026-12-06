@@ -1,0 +1,13 @@
+# Makes GrovKeysKit's key fixtures (Tests/GrovKeysKitTests/Fixtures/key-vectors.json) with the
+# Rust crates a grov host checks signatures with: `cargo run -q > key-vectors.json`.
+[package]
+name = "key-vectors"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+ml-dsa = "=0.1.2"
+p256 = { version = "0.13", features = ["ecdsa"] }
+signature = "2"
+hex = "0.4"

@@ -1,6 +1,6 @@
 name: Release
 
-# Signet, built from main on GitHub's macOS runner, signed with Keeta, Inc's Developer ID, notarized
+# Grov Keys, built from main on GitHub's macOS runner, signed with Keeta, Inc's Developer ID, notarized
 # by Apple, tagged and published as a GitHub Release with its disk image (RELEASING.md). Run by hand
 # with the version people will see. It waits for approval in the `release` environment, where the
 # certificate, the provisioning profile and the notary key live; they are never repository secrets,
@@ -24,7 +24,7 @@ jobs:
   release:
     if: github.ref == 'refs/heads/main'
     environment: release
-    runs-on: macos-15
+    runs-on: macos-26
     # Two notarizations take a few minutes each, sometimes longer when Apple is busy.
     timeout-minutes: 90
     permissions:
@@ -68,14 +68,14 @@ jobs:
             echo "::error::v$VERSION is already tagged: run it again with a later version"
             exit 1
           fi
-          echo "APP=$RUNNER_TEMP/Signet.app" >> "$GITHUB_ENV"
+          echo "APP=$RUNNER_TEMP/Grov Keys.app" >> "$GITHUB_ENV"
           # macOS compares builds: after Keeta Agent's last (9), and only up from there.
           echo "BUILD=$((9 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
       # Built unsigned, then signed below with the Developer ID: scripts/sign-app.sh, which CI checks
       # on every pull request.
       - name: Build
         run: |
-          xcodebuild -project Agent.xcodeproj -scheme Agent -configuration Release -destination 'platform=macOS' \
+          xcodebuild -project "Grov Keys.xcodeproj" -scheme Agent -configuration Release -destination 'platform=macOS' \
             -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" build
           rm -rf "$APP"
@@ -167,23 +167,23 @@ jobs:
           # What people download: the app beside a link to Applications.
           dmg="$RUNNER_TEMP/dmg"
           rm -rf "$dmg" && mkdir -p "$dmg"
-          ditto "$APP" "$dmg/Signet.app"
+          ditto "$APP" "$dmg/Grov Keys.app"
           ln -s /Applications "$dmg/Applications"
-          hdiutil create -volname Signet -srcfolder "$dmg" -fs HFS+ -format UDZO "$out/Signet-$VERSION.dmg"
-          codesign --timestamp --keychain "$KEYCHAIN" --sign "$IDENTITY" "$out/Signet-$VERSION.dmg"
-          notarize "$out/Signet-$VERSION.dmg"
-          xcrun stapler staple "$out/Signet-$VERSION.dmg"
-          (cd "$out" && shasum -a 256 "Signet-$VERSION.dmg" > "Signet-$VERSION.dmg.sha256")
+          hdiutil create -volname "Grov Keys" -srcfolder "$dmg" -fs HFS+ -format UDZO "$out/Grov-Keys-$VERSION.dmg"
+          codesign --timestamp --keychain "$KEYCHAIN" --sign "$IDENTITY" "$out/Grov-Keys-$VERSION.dmg"
+          notarize "$out/Grov-Keys-$VERSION.dmg"
+          xcrun stapler staple "$out/Grov-Keys-$VERSION.dmg"
+          (cd "$out" && shasum -a 256 "Grov-Keys-$VERSION.dmg" > "Grov-Keys-$VERSION.dmg.sha256")
           rm -f "$RUNNER_TEMP/notary.p8"
       # The tag names the commit that was built; the notes are RELEASE_NOTES.md's newest section.
       - name: Publish
         run: |
           awk '/^## /{ n++ } n == 1' RELEASE_NOTES.md > "$RUNNER_TEMP/notes.md"
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Signet $VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
-            "$RUNNER_TEMP/release/Signet-$VERSION.dmg" "$RUNNER_TEMP/release/Signet-$VERSION.dmg.sha256"
+            --title "Grov Keys $VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
+            "$RUNNER_TEMP/release/Grov-Keys-$VERSION.dmg" "$RUNNER_TEMP/release/Grov-Keys-$VERSION.dmg.sha256"
           url=$(gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json url --jq .url)
-          echo "Signet $VERSION ($BUILD) is out: $url" >> "$GITHUB_STEP_SUMMARY"
+          echo "Grov Keys $VERSION ($BUILD) is out: $url" >> "$GITHUB_STEP_SUMMARY"
       - name: Remove the keychain and keys
         if: always()
         run: |

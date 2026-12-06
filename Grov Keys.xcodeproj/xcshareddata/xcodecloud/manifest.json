@@ -1,0 +1,9 @@
+{
+  "id" : "d62e64e0-456d-4b6a-acc5-b17def185af6",
+  "targets" : [
+    {
+      "id" : "FF3F0B8A-5E04-46DA-BB90-B2B279DB5688",
+      "name" : "Agent"
+    }
+  ]
+}
