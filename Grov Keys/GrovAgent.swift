@@ -57,7 +57,7 @@ final class KeetaAgent: ObservableObject {
     private(set) lazy var keysSocket: GrovKeysSocket = {
         let enclave = secureEnclave
         let service = GrovKeysService(
-            keys: { enclave.keys().map { P256DeviceKey($0) } },
+            keys: { Self.postQuantumKeys() + enclave.keys().map { P256DeviceKey($0) } },
             waiting: { [weak self] in self?.signRequest(waiting: $0) })
         return GrovKeysSocket(path: GrovKeysPaths.keysSocket(), responder: service)
     }()
@@ -89,7 +89,8 @@ final class KeetaAgent: ObservableObject {
         await MainActor.run { workspaceConnected = storage.workspaceDevice != nil }
 
         serveKeysSocket()
-        await MainActor.run { grovKey = secureEnclave.keys().first.map { P256DeviceKey($0).publicKey } }
+        if secureEnclave.keys().first != nil { makePostQuantumKeyIfNeeded() }
+        await MainActor.run { grovKey = currentGrovKey() }
 
         let on = (try? sshMode.isOn(publicKey: devicePublicKey())) ?? false
         await MainActor.run { sshOn = on }
@@ -175,7 +176,8 @@ final class KeetaAgent: ObservableObject {
                 return "Failed to create ECDSA key pair!"
             }
 
-            let grovKey = P256DeviceKey(key).publicKey
+            makePostQuantumKeyIfNeeded()
+            let grovKey = currentGrovKey() ?? P256DeviceKey(key).publicKey
             DispatchQueue.main.async { self.grovKey = grovKey }
             
             if let existingGPGKey = gpgKey, existingGPGKey.email == email {
@@ -258,6 +260,35 @@ final class KeetaAgent: ObservableObject {
     }
     
     // MARK: Helper
+
+    /// The Secure Enclave's ML-DSA-65 key, on macOS 26 and later once made.
+    private static func postQuantumKeys() -> [any GrovSigningKey] {
+        #if compiler(>=6.2)
+        if #available(macOS 26, *) { return SecureEnclaveMLDSAKeyStore().keys() }
+        #endif
+        return []
+    }
+
+    /// Makes the Secure Enclave's ML-DSA-65 key on macOS 26 and later, when there is none yet.
+    /// Making it asks nothing; signing with it asks for Touch ID.
+    private func makePostQuantumKeyIfNeeded() {
+        #if compiler(>=6.2)
+        if #available(macOS 26, *) {
+            let store = SecureEnclaveMLDSAKeyStore()
+            guard store.keys().isEmpty else { return }
+            do {
+                _ = try store.makeKey()
+            } catch {
+                logger.log("Couldn't make the ML-DSA-65 key. Error: \(error.localizedDescription)")
+            }
+        }
+        #endif
+    }
+
+    /// The key grov signs in with first: ML-DSA-65 where there is one, else the P-256 key.
+    private func currentGrovKey() -> GrovPublicKey? {
+        Self.postQuantumKeys().first?.publicKey ?? secureEnclave.keys().first.map { P256DeviceKey($0).publicKey }
+    }
 
     /// Serves `keys.sock`, or stands by while Grov's desktop app serves it.
     private func serveKeysSocket() {

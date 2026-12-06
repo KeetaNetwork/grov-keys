@@ -19,11 +19,12 @@ jobs:
       - run: apt-get update && apt-get install -y --no-install-recommends openssh-client git
       - run: swift test --parallel
 
-  # The same tests on a Mac, and the Secure Enclave key compiled. GrovKeysKit's tests are Swift
+  # The same tests on a Mac with macOS 26's CryptoKit (ML-DSA-65), and the Secure Enclave keys
+  # compiled. CI's Macs have no Secure Enclave, so its own test runs only on a developer's Mac. GrovKeysKit's tests are Swift
   # Testing, so XCTest is skipped; a run that takes over five minutes is stuck, so the job prints
   # where each thread of the test process is waiting, and fails.
   macos:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +54,7 @@ jobs:
 
   # The Grov Keys app builds on GrovKeysKit (unsigned: signing needs the team's certificate).
   app:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

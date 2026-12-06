@@ -1,7 +1,7 @@
 <p>
   <img src="https://img.shields.io/badge/Platform-macOS-lightgrey.svg" alt="Platform: macOS">
   <img src="https://img.shields.io/badge/GPG-Supported-blue.svg" alt="GPG Support">
-  <img src="https://img.shields.io/badge/Secure_Enclave-P--256-green.svg" alt="Secure Enclave">
+  <img src="https://img.shields.io/badge/Secure_Enclave-ML--DSA--65-green.svg" alt="Secure Enclave: ML-DSA-65">
 </p>
 
 # Grov Keys
@@ -14,9 +14,9 @@ Grov Keys is a macOS toolbar app that keeps the keys you sign in to Grov with in
 
 ### Keys
 
-- Keys never leave the Secure Enclave. On a Mac, Grov Keys signs with the Secure Enclave's **P-256** key: the message's SHA-256, as a fixed-width 64-byte `r‖s`.
-- **SLH-DSA-SHA2-128s** (FIPS 205, pure, empty context) and **Ed25519** (raw 32-byte public key, 64-byte signature) are understood for machines with no Secure Enclave. The Secure Enclave can't hold an SLH-DSA key.
-- ML-DSA-65 (FIPS 204) is kept as a name for later and not offered.
+- Keys never leave the Secure Enclave: no private key is kept in the keychain or a file.
+- **ML-DSA-65** (FIPS 204, pure, empty context), the post-quantum key Grov Keys signs in with first, made in the Secure Enclave on macOS 26 and later.
+- **P-256**, the Secure Enclave's key on any Mac: the message's SHA-256, as a fixed-width 64-byte `r‖s`. A Mac before macOS 26 signs in with this one.
 - A key is named by its fingerprint, `sha256:` and the lowercase hex of SHA-256 over its raw public key.
 
 `grov` asks for keys and sign-in signatures on `~/Library/GrovKeys/keys.sock` (see [GrovKeysKit](GrovKeysKit/README.md)). Grov Keys signs only a `grov-auth-v1` sign-in payload there, never other bytes a program hands it.

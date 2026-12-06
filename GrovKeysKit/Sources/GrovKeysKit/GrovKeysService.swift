@@ -64,7 +64,7 @@ public final class GrovKeysService: SocketResponder {
 
   /// Post-quantum keys first, then in the order given.
   private func ordered(_ keys: [any GrovSigningKey]) -> [any GrovSigningKey] {
-    keys.filter { $0.publicKey.algorithm == .slhDsaSha2_128s } + keys.filter { $0.publicKey.algorithm != .slhDsaSha2_128s }
+    keys.filter { $0.publicKey.algorithm == .mlDsa65 } + keys.filter { $0.publicKey.algorithm != .mlDsa65 }
   }
 
   private func reply(_ object: [String: Any]) -> Data {

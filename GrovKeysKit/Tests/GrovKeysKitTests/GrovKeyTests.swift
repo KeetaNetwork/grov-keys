@@ -68,7 +68,8 @@ struct KeyVectors: Decodable {
     }
 
     /// The ML-DSA-65 key Grov Keys makes is in the Secure Enclave and signs a sign-in a grov host
-    /// accepts. Only where the Mac has a Secure Enclave and no one need touch it (not CI's).
+    /// accepts. Only on a developer's Mac (CI's have no Secure Enclave), with
+    /// GROV_KEYS_ENCLAVE_TESTS=1, and Touch ID asks once.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["GROV_KEYS_ENCLAVE_TESTS"] == "1"))
     func theSecureEnclavesMLDSA65KeySigns() throws {
       guard #available(macOS 26, *) else { return }
@@ -76,7 +77,7 @@ struct KeyVectors: Decodable {
       defer { try? FileManager.default.removeItem(atPath: dir) }
       let store = SecureEnclaveMLDSAKeyStore(folder: dir)
       #expect(store.keys().isEmpty)
-      let made = try store.makeKey(requiringPresence: false)
+      let made = try store.makeKey()
       #expect(store.keys().map(\.publicKey) == [made.publicKey])
       #expect(made.publicKey.algorithm == .mlDsa65)
       let message = Data("grov-auth-v1\nhost grov.sh".utf8)
