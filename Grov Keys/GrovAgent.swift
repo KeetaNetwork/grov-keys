@@ -14,8 +14,8 @@ let configPath = NSHomeDirectory() + agentDirectory
 /// app runs: this app or Workspace for Mac.
 let socketPath = GrovKeysPaths.socket()
 
-/// Grov Keys: the device's keys for grov, an SLH-DSA key in the keychain and the Secure Enclave's
-/// P-256 key, served on `keys.sock` with no SSH. SSH is a choice, for git repositories hosted
+/// Grov Keys: the device's Secure Enclave key, served to grov on `keys.sock` with no SSH; keys
+/// never leave the Secure Enclave. SSH is a choice, for git repositories hosted
 /// elsewhere: the Secure Enclave key as an SSH agent, git signing in SSH's format and, for setups
 /// made before, GPG through the bundled GnuPG.
 final class KeetaAgent: ObservableObject {
@@ -28,7 +28,7 @@ final class KeetaAgent: ObservableObject {
     @Published private(set) var socketState: GrovKeysSocket.State = .stopped
     /// Why the last Connect Workspace didn't connect, until the person has read it.
     @Published var connectRefusal: String?
-    /// The post-quantum key grov signs in with, once made.
+    /// The Secure Enclave key grov signs in with, once made.
     @Published private(set) var grovKey: GrovPublicKey?
     /// Whether SSH is on, for git repositories hosted elsewhere. grov's repositories never use it.
     @Published private(set) var sshOn = false
@@ -40,7 +40,6 @@ final class KeetaAgent: ObservableObject {
     private var connecting: WorkspaceConnect?
     
     let secureEnclave: SecureEnclaveKeyStore
-    let slhDsa: KeychainSLHDSAKeyStore
     let storage: Storage
     private var sshMode: SSHMode { SSHMode(folder: GrovKeysPaths.folder()) }
     let logger = Logger()
@@ -56,16 +55,15 @@ final class KeetaAgent: ObservableObject {
 
     /// Grov Keys' own socket: grov asks here for the keys and for sign-in signatures, over no SSH.
     private(set) lazy var keysSocket: GrovKeysSocket = {
-        let pqKeys = slhDsa, enclave = secureEnclave
+        let enclave = secureEnclave
         let service = GrovKeysService(
-            keys: { (pqKeys.keys() as [any GrovSigningKey]) + enclave.keys().map { P256DeviceKey($0) } },
+            keys: { enclave.keys().map { P256DeviceKey($0) } },
             waiting: { [weak self] in self?.signRequest(waiting: $0) })
         return GrovKeysSocket(path: GrovKeysPaths.keysSocket(), responder: service)
     }()
     
-    init(secureEnclave: SecureEnclaveKeyStore, slhDsa: KeychainSLHDSAKeyStore, storage: Storage) {
+    init(secureEnclave: SecureEnclaveKeyStore, storage: Storage) {
         self.secureEnclave = secureEnclave
-        self.slhDsa = slhDsa
         self.storage = storage
     }
 
@@ -91,7 +89,7 @@ final class KeetaAgent: ObservableObject {
         await MainActor.run { workspaceConnected = storage.workspaceDevice != nil }
 
         serveKeysSocket()
-        await MainActor.run { grovKey = slhDsa.keys().first?.publicKey }
+        await MainActor.run { grovKey = secureEnclave.keys().first.map { P256DeviceKey($0).publicKey } }
 
         let on = (try? sshMode.isOn(publicKey: devicePublicKey())) ?? false
         await MainActor.run { sshOn = on }
@@ -177,11 +175,8 @@ final class KeetaAgent: ObservableObject {
                 return "Failed to create ECDSA key pair!"
             }
 
-            /// The post-quantum key grov signs in with.
-            if slhDsa.keys().isEmpty {
-                let made = try slhDsa.makeKey(named: name)
-                DispatchQueue.main.async { self.grovKey = made.publicKey }
-            }
+            let grovKey = P256DeviceKey(key).publicKey
+            DispatchQueue.main.async { self.grovKey = grovKey }
             
             if let existingGPGKey = gpgKey, existingGPGKey.email == email {
                 loadSSHKeyIfNeeded(for: key)

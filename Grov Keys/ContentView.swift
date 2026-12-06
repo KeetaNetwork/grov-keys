@@ -54,7 +54,7 @@ struct ContentView: View {
     }
 }
 
-/// The post-quantum key grov signs in with, by its algorithm and fingerprint.
+/// The Secure Enclave key grov signs in with, by its algorithm and fingerprint.
 struct GrovKeyCard: View {
     let key: GrovPublicKey
 

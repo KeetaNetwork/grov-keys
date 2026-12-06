@@ -52,8 +52,8 @@ public enum GrovKeyError: Error, Equatable, CustomStringConvertible {
   }
 }
 
-/// An SLH-DSA-SHA2-128s key held in memory: on a Mac it is kept in the keychain behind Touch ID
-/// (`KeychainSLHDSAKeyStore`), since the Secure Enclave holds only P-256 keys. Signatures are
+/// An SLH-DSA-SHA2-128s key held in memory, for machines with no Secure Enclave. Grov Keys on a Mac
+/// never keeps one: its keys stay in the Secure Enclave, which can't hold SLH-DSA. Signatures are
 /// hedged: each one draws 16 fresh random bytes.
 public struct SLHDSAKey: GrovSigningKey {
   /// SK.seed ‖ SK.prf ‖ PK.seed ‖ PK.root (64 bytes), FIPS 205's secret key.
