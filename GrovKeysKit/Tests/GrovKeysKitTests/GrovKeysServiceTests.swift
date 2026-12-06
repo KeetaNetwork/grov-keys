@@ -27,12 +27,13 @@ final class CountingKey: GrovSigningKey, @unchecked Sendable {
     let slh: CountingKey
     let ed: CountingKey
     var path: String { GrovKeysPaths.keysSocket(home: dir) }
+    /// Made once: an SLH-DSA key takes a moment to make in a debug build.
+    static let slhKey = try! SLHDSAKey(seeds: Data(hex: try! KeyVectors.load().slhDsa.seed))
 
     init() throws {
       dir = try shortTemporaryFolder()
-      let v = try KeyVectors.load()
-      let slh = CountingKey(try SLHDSAKey(seeds: Data(hex: v.slhDsa.seed)))
-      let ed = CountingKey(try Ed25519Key(seed: Data(hex: v.ed25519.seed)))
+      let slh = CountingKey(Self.slhKey)
+      let ed = CountingKey(try Ed25519Key(seed: Data(hex: try KeyVectors.load().ed25519.seed)))
       self.slh = slh
       self.ed = ed
       socket = GrovKeysSocket(
@@ -102,7 +103,7 @@ final class CountingKey: GrovSigningKey, @unchecked Sendable {
   @Test func refusesAKeyItDoesntHoldAndARequestItDoesntKnow() throws {
     let s = try Served()
     defer { s.close() }
-    let other = try SLHDSAKey(seeds: Data(repeating: 1, count: 48)).publicKey
+    let other = try Ed25519Key(seed: Data(repeating: 1, count: 32)).publicKey
     #expect(try s.sign(Self.payload, with: other)["error"] as? String == "no_such_key")
     #expect(try s.ask(["op": "sign-anything"])["error"] as? String == "unknown_op")
     #expect(s.ed.asked + s.slh.asked == 0)

@@ -7,7 +7,20 @@ import Foundation
   import Darwin
 #endif
 
-/// The app's SSH agent on a Unix socket, served by whichever app runs:
+/// What answers on one of the app's sockets: each request and reply is a 4-byte big-endian length
+/// and that many bytes, as the SSH agent protocol frames them. `SSHAgent` answers on `agent.sock`
+/// and `GrovKeysService` on `keys.sock`.
+public protocol SocketResponder: Sendable {
+  /// The reply to one request (its length already read), without its length. `peer` is the asking
+  /// process's id, where the system tells it.
+  func respond(to payload: Data, peer: Int32?) -> Data
+  /// A harmless request, to see whether this kind of responder already answers on a path.
+  var probe: Data { get }
+  /// Whether `reply` is this kind of responder's answer to `probe`.
+  func answersProbe(_ reply: Data) -> Bool
+}
+
+/// One of the app's sockets, served by whichever app runs:
 /// `start()` serves the socket when nothing answers there and stands by when another
 /// app does, `watch(every:)` takes over once that one quits, and `stop()` releases the socket.
 /// So the standalone app and Workspace for Mac can be installed side by side.
@@ -21,7 +34,7 @@ public final class GrovKeysSocket: @unchecked Sendable {
   }
 
   public let path: String
-  private let agent: SSHAgent
+  private let agent: any SocketResponder
   private let lock = NSLock()
   private var listener: Int32 = -1
   private var bound: (dev: UInt64, ino: UInt64)?
@@ -31,9 +44,14 @@ public final class GrovKeysSocket: @unchecked Sendable {
   private var _onChange: (@Sendable (State) -> Void)?
   private let notifications = DispatchQueue(label: "grovkeys.socket.state")
 
-  public init(path: String, agent: SSHAgent) {
+  public init(path: String, responder: any SocketResponder) {
     self.path = path
-    self.agent = agent
+    self.agent = responder
+  }
+
+  /// The SSH agent on `path`.
+  public convenience init(path: String, agent: SSHAgent) {
+    self.init(path: path, responder: agent)
   }
 
   deinit { stop() }
@@ -65,7 +83,7 @@ public final class GrovKeysSocket: @unchecked Sendable {
     flock(claim, LOCK_EX)
     defer { flock(claim, LOCK_UN) }
 
-    if Self.answers(at: path) { return set(.standingBy) }
+    if Self.answers(at: path, like: agent) { return set(.standingBy) }
 
     var st = stat()
     if lstat(path, &st) == 0 {
@@ -152,16 +170,35 @@ public final class GrovKeysSocket: @unchecked Sendable {
   /// Whether an SSH agent answers on the socket at `path`. One that accepts but is slow to answer
   /// counts as answering, so a busy Grov Keys is never replaced.
   public static func answers(at path: String) -> Bool {
+    answers(at: path, like: SSHAgent(keys: { [] }))
+  }
+
+  /// Whether a responder of `kind`'s sort answers on the socket at `path`, slow ones included.
+  public static func answers(at path: String, like kind: any SocketResponder) -> Bool {
     guard let fd = try? socketFD() else { return false }
     defer { close(fd) }
     let connected = (try? withAddress(path) { addr, len in connect(fd, addr, len) == 0 }) ?? false
     guard connected else { return false }
-    let request = SSHWire.string(Data([SSHAgent.Message.requestIdentities.rawValue]))
-    guard SocketLoop.send(fd, request) else { return false }
-    var p = pollfd(fd: fd, events: Int16(POLLIN), revents: 0)
-    guard poll(&p, 1, 2000) > 0 else { return true }
-    var head = [UInt8](repeating: 0, count: 5)
-    return recv(fd, &head, 5, 0) == 5 && head[4] == SSHAgent.Message.identitiesAnswer.rawValue
+    guard SocketLoop.send(fd, SSHWire.string(kind.probe)) else { return false }
+    func read(_ count: Int) -> Data? {
+      var out = Data()
+      var buf = [UInt8](repeating: 0, count: max(count, 1))
+      while out.count < count {
+        var p = pollfd(fd: fd, events: Int16(POLLIN), revents: 0)
+        guard poll(&p, 1, 2000) > 0 else { return nil }
+        let got = recv(fd, &buf, count - out.count, 0)
+        guard got > 0 else { return Data() }
+        out.append(contentsOf: buf[0..<got])
+      }
+      return out
+    }
+    // No answer within two seconds: busy, so answering.
+    guard let head = read(4) else { return true }
+    guard head.count == 4 else { return false }
+    let length = head.reduce(0) { $0 << 8 | Int($1) }
+    guard length > 0, length <= SocketLoop.maxRequest else { return false }
+    guard let reply = read(length) else { return true }
+    return kind.answersProbe(reply)
   }
 
   // MARK: -
@@ -223,7 +260,7 @@ public final class GrovKeysSocket: @unchecked Sendable {
 /// request waiting on Touch ID holds up no other.
 final class SocketLoop: @unchecked Sendable {
   private let listener: Int32
-  private let agent: SSHAgent
+  private let agent: any SocketResponder
   private let lock = NSLock()
   private var stopped = false
   private let done = DispatchSemaphore(value: 0)
@@ -231,7 +268,7 @@ final class SocketLoop: @unchecked Sendable {
   /// Requests larger than this are refused; ssh-agent's own limit is 256 KiB.
   static let maxRequest = 256 * 1024
 
-  init(listener: Int32, agent: SSHAgent) {
+  init(listener: Int32, agent: any SocketResponder) {
     self.listener = listener
     self.agent = agent
   }
@@ -269,7 +306,7 @@ final class SocketLoop: @unchecked Sendable {
     if wasRunning { done.wait() }
   }
 
-  private static func serve(_ c: Int32, agent: SSHAgent) {
+  private static func serve(_ c: Int32, agent: any SocketResponder) {
     defer { close(c) }
     let peer = peerPID(c)
     while let head = read(c, 4) {

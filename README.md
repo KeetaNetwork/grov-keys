@@ -1,7 +1,7 @@
 <p>
   <img src="https://img.shields.io/badge/Platform-macOS-lightgrey.svg" alt="Platform: macOS">
   <img src="https://img.shields.io/badge/GPG-Supported-blue.svg" alt="GPG Support">
-  <img src="https://img.shields.io/badge/SSH-Supported-green.svg" alt="SSH Support">
+  <img src="https://img.shields.io/badge/PQC-SLH--DSA-green.svg" alt="Post-quantum: SLH-DSA">
 </p>
 
 # Grov Keys
@@ -10,9 +10,20 @@
     <img src="/.github/readme/preview.png" alt="Grov Keys App Preview">
 </p>
 
-Grov Keys is a macOS toolbar app for automated key management of **GPG** and **SSH** keys using the Secure Enclave. It links `git` commits signed on your physical device to you on [Workspace Code](https://app.workspace.bot), so they show as signed with Keeta.
+Grov Keys is a macOS toolbar app that keeps the keys you sign in to Grov with, behind Touch ID. It signs in over HTTPS with post-quantum signatures and never speaks SSH to Grov: grov's repositories don't connect over SSH at all. Grov's desktop app carries the same keys and protocol, so you need Grov Keys only if you use the `grov` command without it.
 
-It comes bundled with GnuPG distribution and an SSH Agent that bridges to Apple's native support for NIST P-256 elliptic curve (ECC) keys. 
+### Keys
+
+- **SLH-DSA-SHA2-128s** (FIPS 205, pure, empty context), the key Grov Keys signs in with first. Its security rests on SHA-256 alone. The Secure Enclave holds only P-256 keys, so this key is kept in the keychain for this Mac only (never synced) and read only after Touch ID.
+- **P-256**, the Secure Enclave's key, signing the message's SHA-256 as a fixed-width 64-byte `r‖s`, for hosts and hardware that can't take SLH-DSA yet. **Ed25519** (raw 32-byte public key, 64-byte signature) is understood for WebCrypto keys.
+- ML-DSA-65 (FIPS 204) is kept as a name for later and not offered.
+- A key is named by its fingerprint, `sha256:` and the lowercase hex of SHA-256 over its raw public key.
+
+`grov` asks for keys and sign-in signatures on `~/Library/GrovKeys/keys.sock` (see [GrovKeysKit](GrovKeysKit/README.md)). Grov Keys signs only a `grov-auth-v1` sign-in payload there, never other bytes a program hands it.
+
+### SSH, for git hosted elsewhere
+
+SSH is a switch, off on a new setup: **SSH for git repositories hosted elsewhere**. On, Grov Keys serves the Secure Enclave key as an SSH agent and git signs commits with it in SSH's format, with GPG for setups made before. A Mac whose git already signs through Grov Keys keeps SSH on after the update until you turn it off. Turning it off stops git signing through Grov Keys, so git doesn't fail every commit.
 
 ## Why Grov Keys?
 
@@ -28,7 +39,7 @@ Specifically designed for Apple Silicon Macs, Grov Keys leverages advanced secur
 
 ### Automated Setup
 
-Setting up GPG to sign git commits is typically a tedious [18-steps process](https://gist.github.com/troyfontaine/18c9146295168ee9ca2b30c00bd1b41e#file-2-using-gpg-md). Grov Keys simplifies this by configuring `git` to sign in SSH's format with the Secure Enclave key, through Grov Keys's socket, so apps that don't pass `SSH_AUTH_SOCK` on (Xcode, Tower) sign too. A git signing setup you already have, such as GPG, is left as it is.
+With SSH on, Grov Keys configures `git` to sign in SSH's format with the Secure Enclave key, through Grov Keys's socket, so apps that don't pass `SSH_AUTH_SOCK` on (Xcode, Tower) sign too. A git signing setup you already have, such as GPG, is left as it is.
 
 ### Workspace Code
 

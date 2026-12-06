@@ -130,4 +130,24 @@ import Testing
     #expect(try h.setup.moveIn(publicKey: h.publicKey, socket: h.socket.path, folder: h.folder) == .leftAlone)
     #expect(try h.config("user.signingkey") == "78A10AF1481016DC")
   }
+
+  /// Turning SSH off stops git signing through Grov Keys, so git doesn't fail every commit on a
+  /// socket nobody serves; a setup with another key is left as it is.
+  @Test func turningSSHOffStopsGitSigningThroughGrovKeysOnly() throws {
+    let h = try Home()
+    defer { h.close() }
+    _ = try h.setup.setUp(publicKey: h.publicKey, socket: h.socket.path, folder: h.folder, replace: true)
+    #expect(try h.setup.stop(publicKey: h.publicKey) == .configured)
+    #expect(try h.setup.current(publicKey: h.publicKey) == .notSigning)
+    let repo = h.dir + "/repo"
+    _ = try h.git("init", "-q", repo)
+    h.socket.stop()
+    let committed = try h.git("-c", "user.name=A", "-c", "user.email=a@example.com", "commit", "-q", "--allow-empty", "-m", "x", in: repo)
+    #expect(committed.status == 0, "\(committed.err)")
+
+    _ = try h.git("config", "--global", "commit.gpgsign", "true")
+    _ = try h.git("config", "--global", "user.signingkey", "78A10AF1481016DC")
+    #expect(try h.setup.stop(publicKey: h.publicKey) == .leftAlone)
+    #expect(try h.config("user.signingkey") == "78A10AF1481016DC")
+  }
 }

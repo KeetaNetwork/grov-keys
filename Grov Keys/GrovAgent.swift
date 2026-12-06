@@ -10,12 +10,14 @@ let configPath = NSHomeDirectory() + agentDirectory
 let agentDirectory = "/.keeta_agent"
 let configPath = NSHomeDirectory() + agentDirectory
 #endif
-/// The socket git, SSH and the GnuPG bridge reach Grov Keys on, served by whichever app runs: this
-/// app or Workspace for Mac.
+/// The socket git, SSH and the GnuPG bridge reach Grov Keys on while SSH is on, served by whichever
+/// app runs: this app or Workspace for Mac.
 let socketPath = GrovKeysPaths.socket()
 
-/// Grov Keys: the device's Secure Enclave key, served as an SSH agent, with git
-/// signing in SSH's format and, for setups made before, GPG through the bundled GnuPG.
+/// Grov Keys: the device's keys for grov, an SLH-DSA key in the keychain and the Secure Enclave's
+/// P-256 key, served on `keys.sock` with no SSH. SSH is a choice, for git repositories hosted
+/// elsewhere: the Secure Enclave key as an SSH agent, git signing in SSH's format and, for setups
+/// made before, GPG through the bundled GnuPG.
 final class KeetaAgent: ObservableObject {
     
     @Published private(set) var gpgKey: GPGKey?
@@ -26,6 +28,10 @@ final class KeetaAgent: ObservableObject {
     @Published private(set) var socketState: GrovKeysSocket.State = .stopped
     /// Why the last Connect Workspace didn't connect, until the person has read it.
     @Published var connectRefusal: String?
+    /// The post-quantum key grov signs in with, once made.
+    @Published private(set) var grovKey: GrovPublicKey?
+    /// Whether SSH is on, for git repositories hosted elsewhere. grov's repositories never use it.
+    @Published private(set) var sshOn = false
     /// Whether a sign request is waiting on this Mac's key (Touch ID), for the menu bar.
     @Published private(set) var keyWaiting = false
     /// Sign requests waiting on the key now; more than one connection can ask at once.
@@ -34,7 +40,9 @@ final class KeetaAgent: ObservableObject {
     private var connecting: WorkspaceConnect?
     
     let secureEnclave: SecureEnclaveKeyStore
+    let slhDsa: KeychainSLHDSAKeyStore
     let storage: Storage
+    private var sshMode: SSHMode { SSHMode(folder: GrovKeysPaths.folder()) }
     let logger = Logger()
     
     private(set) lazy var socket: GrovKeysSocket = {
@@ -42,19 +50,31 @@ final class KeetaAgent: ObservableObject {
         let agent = SSHAgent(
             keys: { store.keys() as [any DeviceKey] },
             processName: { SigningRequestTracer.processName(pid: $0) },
-            waiting: { [weak self] waiting in
-                DispatchQueue.main.async {
-                    guard let self else { return }
-                    self.requestsWaiting = max(0, self.requestsWaiting + (waiting ? 1 : -1))
-                    self.keyWaiting = self.requestsWaiting > 0
-                }
-            })
+            waiting: { [weak self] in self?.signRequest(waiting: $0) })
         return GrovKeysSocket(path: socketPath, agent: agent)
     }()
+
+    /// Grov Keys' own socket: grov asks here for the keys and for sign-in signatures, over no SSH.
+    private(set) lazy var keysSocket: GrovKeysSocket = {
+        let pqKeys = slhDsa, enclave = secureEnclave
+        let service = GrovKeysService(
+            keys: { (pqKeys.keys() as [any GrovSigningKey]) + enclave.keys().map { P256DeviceKey($0) } },
+            waiting: { [weak self] in self?.signRequest(waiting: $0) })
+        return GrovKeysSocket(path: GrovKeysPaths.keysSocket(), responder: service)
+    }()
     
-    init(secureEnclave: SecureEnclaveKeyStore, storage: Storage) {
+    init(secureEnclave: SecureEnclaveKeyStore, slhDsa: KeychainSLHDSAKeyStore, storage: Storage) {
         self.secureEnclave = secureEnclave
+        self.slhDsa = slhDsa
         self.storage = storage
+    }
+
+    /// A sign request went to a key (Touch ID may ask), or the key answered.
+    private func signRequest(waiting: Bool) {
+        DispatchQueue.main.async {
+            self.requestsWaiting = max(0, self.requestsWaiting + (waiting ? 1 : -1))
+            self.keyWaiting = self.requestsWaiting > 0
+        }
     }
     
     func setup() async throws {
@@ -69,10 +89,16 @@ final class KeetaAgent: ObservableObject {
         await MainActor.run { sshKey = storage.sshKey }
         
         await MainActor.run { workspaceConnected = storage.workspaceDevice != nil }
-        
-        serveSocket()
 
-        moveGitSigningIn()
+        serveKeysSocket()
+        await MainActor.run { grovKey = slhDsa.keys().first?.publicKey }
+
+        let on = (try? sshMode.isOn(publicKey: devicePublicKey())) ?? false
+        await MainActor.run { sshOn = on }
+        if on {
+            serveSocket()
+            moveGitSigningIn()
+        }
 
         await saveGPGIdentityIfNeeded()
 
@@ -91,9 +117,46 @@ final class KeetaAgent: ObservableObject {
         }
     }
     
-    /// Releases the socket, so an app standing by takes over.
+    /// Releases the sockets, so an app standing by takes over.
     func stop() {
         socket.stop()
+        keysSocket.stop()
+    }
+
+    /// Turns SSH on or off, for git repositories hosted elsewhere. On: the SSH agent and git signing
+    /// in SSH's format (unless git signs with another key). Off: neither, so nothing on this Mac
+    /// speaks SSH for Grov Keys.
+    func setSSH(_ on: Bool) {
+        do {
+            try sshMode.choose(on)
+        } catch {
+            logger.log("Couldn't keep the SSH choice. Error: \(error.localizedDescription)")
+        }
+        sshOn = on
+        let publicKey = devicePublicKey()
+        if on {
+            serveSocket()
+            guard let publicKey else { return }
+            do {
+                let outcome = try GitSigning().setUp(publicKey: publicKey, socket: socketPath, folder: GrovKeysPaths.folder(), replace: false)
+                logger.log("Git signing: \(String(describing: outcome))")
+            } catch {
+                logger.log("Couldn't set up git signing. Error: \(error.localizedDescription)")
+            }
+        } else {
+            socket.stop()
+            guard let publicKey else { return }
+            do {
+                try GitSigning().stop(publicKey: publicKey)
+            } catch {
+                logger.log("Couldn't stop git signing. Error: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    /// The Secure Enclave key's SSH public key, nil until it is made.
+    private func devicePublicKey() -> SSHPublicKey? {
+        secureEnclave.keys().first.flatMap { try? SSHPublicKey(p256: $0.publicKey) }
     }
     
     func createNewKey(for name: String, email: String) async -> String? {
@@ -113,6 +176,12 @@ final class KeetaAgent: ObservableObject {
             guard let key = secureEnclave.keys().first(where: { $0.name == name }) else {
                 return "Failed to create ECDSA key pair!"
             }
+
+            /// The post-quantum key grov signs in with.
+            if slhDsa.keys().isEmpty {
+                let made = try slhDsa.makeKey(named: name)
+                DispatchQueue.main.async { self.grovKey = made.publicKey }
+            }
             
             if let existingGPGKey = gpgKey, existingGPGKey.email == email {
                 loadSSHKeyIfNeeded(for: key)
@@ -129,14 +198,17 @@ final class KeetaAgent: ObservableObject {
             /// Create SSH key
             loadSSHKeyIfNeeded(for: key)
             
-            /// Git signs through Grov Keys in SSH's format, unless it already signs with another key.
-            let outcome = try GitSigning().setUp(
-                publicKey: try SSHPublicKey(p256: key.publicKey),
-                socket: socketPath,
-                folder: GrovKeysPaths.folder(),
-                replace: false
-            )
-            logger.log("Git signing: \(String(describing: outcome))")
+            /// With SSH on, git signs through Grov Keys in SSH's format, unless it already signs with
+            /// another key. grov's repositories don't need it: grov signs what lands.
+            if sshOn {
+                let outcome = try GitSigning().setUp(
+                    publicKey: try SSHPublicKey(p256: key.publicKey),
+                    socket: socketPath,
+                    folder: GrovKeysPaths.folder(),
+                    replace: false
+                )
+                logger.log("Git signing: \(String(describing: outcome))")
+            }
             
             await saveGPGIdentityIfNeeded()
             
@@ -191,6 +263,16 @@ final class KeetaAgent: ObservableObject {
     }
     
     // MARK: Helper
+
+    /// Serves `keys.sock`, or stands by while Grov's desktop app serves it.
+    private func serveKeysSocket() {
+        do {
+            try keysSocket.start()
+        } catch {
+            logger.log("Couldn't serve the keys socket. Error: \(error.localizedDescription)")
+        }
+        keysSocket.watch(every: 2)
+    }
     
     /// Serves the app's socket, or stands by while Workspace for Mac serves it and takes over when it
     /// quits; Keeta Agent's old socket path, and `$SSH_AUTH_SOCK` as Keeta Agent set it up, lead to it.

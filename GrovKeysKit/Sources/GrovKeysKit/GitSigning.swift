@@ -73,6 +73,19 @@ public struct GitSigning: Sendable {
     return try setUp(publicKey: publicKey, socket: socket, folder: folder, replace: false)
   }
 
+  /// Stops git signing through Grov Keys, when SSH is turned off: git would otherwise fail every
+  /// commit on a socket nobody serves. Never touches a setup with another key.
+  @discardableResult
+  public func stop(publicKey: SSHPublicKey) throws -> Outcome {
+    guard try current(publicKey: publicKey) == .signingWithGrovKeys else { return .leftAlone }
+    for name in ["commit.gpgsign", "tag.gpgsign", "gpg.ssh.program", "user.signingkey", "gpg.format"] {
+      // 5: it wasn't set.
+      let (status, _) = try git(["config", "--global", "--unset-all", name])
+      guard status == 0 || status == 5 else { throw GrovKeysError.system("git config --unset \(name)", status) }
+    }
+    return .configured
+  }
+
   // MARK: -
 
   /// Whether git's `user.signingkey` names this key: as a `key::` literal, a public key line, or

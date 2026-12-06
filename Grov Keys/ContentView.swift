@@ -21,7 +21,19 @@ struct ContentView: View {
             }
             
             if let gpgKey = keetaAgent.gpgKey, let sshKey = keetaAgent.sshKey {
-                KeyView(gpgKey: gpgKey, sshKey: sshKey)
+                if let grovKey = keetaAgent.grovKey {
+                    GrovKeyCard(key: grovKey)
+                        .padding(.bottom, AgentSpacing.large)
+                }
+                KeyView(gpgKey: gpgKey, sshKey: sshKey, showsSSH: keetaAgent.sshOn)
+                Toggle(
+                    "SSH for git repositories hosted elsewhere",
+                    isOn: Binding(get: { keetaAgent.sshOn }, set: { keetaAgent.setSSH($0) })
+                )
+                .toggleStyle(.switch)
+                .font(.callout)
+                .foregroundColor(GrovColor.dim)
+                .padding(.top, AgentSpacing.medium)
             } else {
                 GenerateView()
             }
@@ -39,6 +51,36 @@ struct ContentView: View {
             actions: { Button("OK", role: .cancel) {} },
             message: { Text(keetaAgent.connectRefusal ?? "") }
         )
+    }
+}
+
+/// The post-quantum key grov signs in with, by its algorithm and fingerprint.
+struct GrovKeyCard: View {
+    let key: GrovPublicKey
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: AgentSpacing.small) {
+            HStack {
+                Text("Grov sign-in key")
+                    .font(.headline)
+                    .foregroundColor(GrovColor.ink)
+                Spacer()
+                CopyButton(value: key.fingerprint)
+            }
+            Text(key.algorithm.rawValue)
+                .font(.callout)
+                .foregroundColor(GrovColor.dim)
+            Text(key.fingerprint)
+                .font(.system(.caption, design: .monospaced))
+                .foregroundColor(GrovColor.dim)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+        }
+        .padding(AgentSpacing.large)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(GrovColor.card)
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(GrovColor.line, lineWidth: 1))
+        .cornerRadius(16)
     }
 }
 

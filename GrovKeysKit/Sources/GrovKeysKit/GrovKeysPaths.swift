@@ -6,7 +6,12 @@ public enum GrovKeysPaths {
   /// the app's own folder: `~/Library/GrovKeys`.
   public static func folder(home: String = NSHomeDirectory()) -> String { home + "/Library/GrovKeys" }
 
-  /// The socket git and SSH are pointed at, served by whichever app runs.
+  /// Grov Keys' own socket, where grov asks for keys and sign-in signatures with no SSH on the way
+  /// (`GrovKeysService`).
+  public static func keysSocket(home: String = NSHomeDirectory()) -> String { folder(home: home) + "/keys.sock" }
+
+  /// The SSH agent's socket, served only while SSH is on (`SSHMode`), for git repositories hosted
+  /// elsewhere.
   public static func socket(home: String = NSHomeDirectory()) -> String { folder(home: home) + "/agent.sock" }
 
   /// Where Keeta Agent served its key, kept leading to `socket` so setups made before still work.

@@ -4,6 +4,8 @@ struct KeyView: View {
     
     let gpgKey: GPGKey
     let sshKey: SSHKey
+    /// The SSH key is shown only while SSH is on.
+    var showsSSH = true
     
     var body: some View {
         VStack(alignment: .leading, spacing: AgentSpacing.large) {
@@ -14,11 +16,13 @@ struct KeyView: View {
                     GPGKeyText(key: gpgKey)
                 }
             }
-            container {
-                Group {
-                    SSHKeyHeader(key: sshKey)
-                    KeyDivider()
-                    SSHKeyText(key: sshKey)
+            if showsSSH {
+                container {
+                    Group {
+                        SSHKeyHeader(key: sshKey)
+                        KeyDivider()
+                        SSHKeyText(key: sshKey)
+                    }
                 }
             }
         }

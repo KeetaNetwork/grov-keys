@@ -3,7 +3,7 @@ import Foundation
 
 /// The SSH agent protocol (draft-miller-ssh-agent §4.4, §4.5) over the app's keys: listing them and
 /// signing with them. Everything else is answered with a failure.
-public final class SSHAgent: Sendable {
+public final class SSHAgent: SocketResponder {
   private let keys: @Sendable () -> [any DeviceKey]
   private let processName: (@Sendable (Int32) -> String?)?
   private let waiting: (@Sendable (Bool) -> Void)?
@@ -34,8 +34,12 @@ public final class SSHAgent: Sendable {
   /// request whose data is a digest it hashed itself, to be signed as given.
   static let rawDigestFlag: UInt32 = 0x4000_0000
 
+  public var probe: Data { Data([Message.requestIdentities.rawValue]) }
+
+  public func answersProbe(_ reply: Data) -> Bool { reply.first == Message.identitiesAnswer.rawValue }
+
   /// The reply to one request's payload (its length already read), without its length.
-  func respond(to payload: Data, peer: Int32?) -> Data {
+  public func respond(to payload: Data, peer: Int32?) -> Data {
     var r = SSHWireReader(payload)
     do {
       switch Message(rawValue: try r.byte()) {
