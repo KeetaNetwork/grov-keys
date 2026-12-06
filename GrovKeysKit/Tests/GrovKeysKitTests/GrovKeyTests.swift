@@ -1,22 +1,21 @@
-// Grov Keys' own keys, with no SSH in them: SLH-DSA-SHA2-128s first, P-256 (the Secure Enclave's)
-// and Ed25519 after it, each named by `sha256:` and the hex of SHA-256 over its raw public key.
-// The expected keys and signatures come from the Rust crates grov's host checks with
-// (`slh-dsa =0.2.0`, as grov-service and grov-log pin it; `ed25519-dalek`; `p256`), made by
-// scripts/key-vectors.
+// The keys Grov Keys signs grov sign-ins with, all in the Secure Enclave and none in the keychain:
+// ML-DSA-65 (FIPS 204) on macOS 26, and the P-256 key on any Mac. Each is named by `sha256:` and
+// the hex of SHA-256 over its raw public key. The expected keys and signatures come from the Rust
+// crates a grov host checks with (`ml-dsa`, `p256`), made by scripts/key-vectors.
 import Crypto
 import Foundation
 import GrovKeysKit
 import Testing
 
+#if canImport(CryptoKit)
+  import CryptoKit
+#endif
+
 struct KeyVectors: Decodable {
-  struct SLHDSA: Decodable {
-    let seed, publicKey, deterministicSignature, randomizer, hedgedSignature: String
-  }
-  struct Ed25519: Decodable { let seed, publicKey, signature: String }
+  struct MLDSA: Decodable { let seed, publicKey, signature: String }
   struct P256: Decodable { let privateKey, publicKey, signature: String }
   let message: String
-  let slhDsa: SLHDSA
-  let ed25519: Ed25519
+  let mlDsa65: MLDSA
   let p256: P256
 
   static func load() throws -> KeyVectors {
@@ -25,47 +24,6 @@ struct KeyVectors: Decodable {
 }
 
 @Suite struct GrovKeyTests {
-  @Test func anSLHDSAKeyFromItsSeedsIsTheOneGrovsCrateMakes() throws {
-    let v = try KeyVectors.load()
-    let key = try SLHDSAKey(seeds: Data(hex: v.slhDsa.seed))
-    #expect(key.publicKey.algorithm == .slhDsaSha2_128s)
-    #expect(key.publicKey.raw.hex == v.slhDsa.publicKey)
-    // The secret key is SK.seed ‖ SK.prf ‖ PK.seed ‖ PK.root, and makes the same key again.
-    #expect(try SLHDSAKey(secretKey: key.secretKey).publicKey == key.publicKey)
-  }
-
-  @Test func slhDsaSignsByteForByteAsGrovsCrate() throws {
-    let v = try KeyVectors.load()
-    let key = try SLHDSAKey(seeds: Data(hex: v.slhDsa.seed))
-    let message = Data(hex: v.message)
-    // Pure SLH-DSA with an empty context, deterministic and hedged.
-    #expect(key.signature(for: message, randomizer: nil).hex == v.slhDsa.deterministicSignature)
-    #expect(key.signature(for: message, randomizer: Data(hex: v.slhDsa.randomizer)).hex == v.slhDsa.hedgedSignature)
-  }
-
-  @Test func slhDsaSignaturesAreHedged() throws {
-    let v = try KeyVectors.load()
-    let key = try SLHDSAKey(seeds: Data(hex: v.slhDsa.seed))
-    let message = Data(hex: v.message)
-    let one = try key.signature(for: message, reason: "test")
-    let two = try key.signature(for: message, reason: "test")
-    #expect(one.count == 7856)
-    #expect(one != two)
-    #expect(one.hex != v.slhDsa.deterministicSignature)
-  }
-
-  @Test func anEd25519KeyIsItsRaw32BytesAndSignsIn64() throws {
-    let v = try KeyVectors.load()
-    let key = try Ed25519Key(seed: Data(hex: v.ed25519.seed))
-    #expect(key.publicKey.algorithm == .ed25519)
-    #expect(key.publicKey.raw.hex == v.ed25519.publicKey)
-    let message = Data(hex: v.message)
-    let signature = try key.signature(for: message, reason: "test")
-    #expect(signature.count == 64)
-    let verifier = try Curve25519.Signing.PublicKey(rawRepresentation: Data(hex: v.ed25519.publicKey))
-    #expect(verifier.isValidSignature(signature, for: message))
-  }
-
   @Test func aP256KeySignsTheMessagesSHA256AsFixedWidthRS() throws {
     let v = try KeyVectors.load()
     let device = MemoryKey(try P256.Signing.PrivateKey(rawRepresentation: Data(hex: v.p256.privateKey)))
@@ -84,15 +42,47 @@ struct KeyVectors: Decodable {
     let v = try KeyVectors.load()
     // Worked out apart from Grov Keys: sha256sum of each raw public key.
     #expect(
-      try SLHDSAKey(seeds: Data(hex: v.slhDsa.seed)).publicKey.fingerprint
-        == "sha256:9d5b69aa74c4939468bae5108568a4d0926f2532c96b0742eda0a7eff4c99c3e")
-    #expect(
-      try Ed25519Key(seed: Data(hex: v.ed25519.seed)).publicKey.fingerprint
-        == "sha256:fe812c12f3ab4ce6ac5db69ac352f906cb1b11ef43fb33e252ef7ff552263889")
+      GrovPublicKey(algorithm: .mlDsa65, raw: Data(hex: v.mlDsa65.publicKey)).fingerprint
+        == "sha256:2f40048b7202cf1d33e0af88f0695e076d00fea5be3d201d667021afe09c23c1")
     let p256 = MemoryKey(try P256.Signing.PrivateKey(rawRepresentation: Data(hex: v.p256.privateKey)))
     #expect(
       P256DeviceKey(p256).publicKey.fingerprint
         == "sha256:d8c6b0c7044fabbbfe6c30529fdea262f35a66bb454cd3235353f1dd3b5a4931")
   }
-}
 
+  @Test func algorithmsGoByTheNamesGrovHostsUse() {
+    #expect(GrovKeyAlgorithm.allCases.map(\.rawValue) == ["ml-dsa-65", "p256"])
+  }
+
+  #if canImport(CryptoKit) && compiler(>=6.2)
+    /// Apple's ML-DSA-65 is FIPS 204's: the key a seed makes is the Rust crate's, byte for byte,
+    /// and a signature the crate makes verifies. So the raw public key Grov Keys sends is one a
+    /// grov host reads.
+    @Test(.enabled(if: ProcessInfo.processInfo.isOperatingSystemAtLeast(.init(majorVersion: 26, minorVersion: 0, patchVersion: 0))))
+    func applesMLDSA65IsTheOneGrovHostsCheck() throws {
+      guard #available(macOS 26, iOS 26, *) else { return }
+      let v = try KeyVectors.load()
+      let key = try MLDSA65.PrivateKey(seedRepresentation: Data(hex: v.mlDsa65.seed), publicKey: nil)
+      #expect(key.publicKey.rawRepresentation.hex == v.mlDsa65.publicKey)
+      #expect(key.publicKey.isValidSignature(signature: Data(hex: v.mlDsa65.signature), for: Data(hex: v.message)))
+    }
+
+    /// The ML-DSA-65 key Grov Keys makes is in the Secure Enclave and signs a sign-in a grov host
+    /// accepts. Only where the Mac has a Secure Enclave and no one need touch it (not CI's).
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["GROV_KEYS_ENCLAVE_TESTS"] == "1"))
+    func theSecureEnclavesMLDSA65KeySigns() throws {
+      guard #available(macOS 26, *) else { return }
+      let dir = try shortTemporaryFolder()
+      defer { try? FileManager.default.removeItem(atPath: dir) }
+      let store = SecureEnclaveMLDSAKeyStore(folder: dir)
+      #expect(store.keys().isEmpty)
+      let made = try store.makeKey(requiringPresence: false)
+      #expect(store.keys().map(\.publicKey) == [made.publicKey])
+      #expect(made.publicKey.algorithm == .mlDsa65)
+      let message = Data("grov-auth-v1\nhost grov.sh".utf8)
+      let signature = try made.signature(for: message, reason: "test")
+      let verifier = try MLDSA65.PublicKey(rawRepresentation: made.publicKey.raw)
+      #expect(verifier.isValidSignature(signature: signature, for: message))
+    }
+  #endif
+}

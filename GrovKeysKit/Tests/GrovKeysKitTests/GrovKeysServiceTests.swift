@@ -6,6 +6,13 @@ import Foundation
 import GrovKeysKit
 import Testing
 
+/// A post-quantum key standing in for the Secure Enclave's ML-DSA-65 one, which Linux and CI's Macs
+/// don't have: only its name and public key matter to the socket.
+struct StandInPQKey: GrovSigningKey {
+  let publicKey = GrovPublicKey(algorithm: .mlDsa65, raw: Data(repeating: 7, count: 1952))
+  func signature(for message: Data, reason: String) throws -> Data { Data(repeating: 1, count: 3309) }
+}
+
 /// A key that counts what it was asked to sign, around a real one.
 final class CountingKey: GrovSigningKey, @unchecked Sendable {
   let inner: any GrovSigningKey
@@ -24,20 +31,19 @@ final class CountingKey: GrovSigningKey, @unchecked Sendable {
   struct Served {
     let dir: String
     let socket: GrovKeysSocket
-    let slh: CountingKey
-    let ed: CountingKey
+    let pq: CountingKey
+    let p256: CountingKey
     var path: String { GrovKeysPaths.keysSocket(home: dir) }
-    /// Made once: an SLH-DSA key takes a moment to make in a debug build.
-    static let slhKey = try! SLHDSAKey(seeds: Data(hex: try! KeyVectors.load().slhDsa.seed))
 
     init() throws {
       dir = try shortTemporaryFolder()
-      let slh = CountingKey(Self.slhKey)
-      let ed = CountingKey(try Ed25519Key(seed: Data(hex: try KeyVectors.load().ed25519.seed)))
-      self.slh = slh
-      self.ed = ed
+      let pq = CountingKey(StandInPQKey())
+      let p256 = CountingKey(P256DeviceKey(MemoryKey()))
+      self.pq = pq
+      self.p256 = p256
+      // The P-256 key is given first; the socket still lists the post-quantum one first.
       socket = GrovKeysSocket(
-        path: GrovKeysPaths.keysSocket(home: dir), responder: GrovKeysService(keys: { [slh, ed] }))
+        path: GrovKeysPaths.keysSocket(home: dir), responder: GrovKeysService(keys: { [p256, pq] }))
       #expect(try socket.start() == .serving)
     }
     func close() {
@@ -62,12 +68,12 @@ final class CountingKey: GrovSigningKey, @unchecked Sendable {
     #expect(
       keys == [
         [
-          "algorithm": "slh-dsa-sha2-128s", "publicKey": s.slh.publicKey.raw.base64EncodedString(),
-          "fingerprint": s.slh.publicKey.fingerprint,
+          "algorithm": "ml-dsa-65", "publicKey": s.pq.publicKey.raw.base64EncodedString(),
+          "fingerprint": s.pq.publicKey.fingerprint,
         ],
         [
-          "algorithm": "ed25519", "publicKey": s.ed.publicKey.raw.base64EncodedString(),
-          "fingerprint": s.ed.publicKey.fingerprint,
+          "algorithm": "p256", "publicKey": s.p256.publicKey.raw.base64EncodedString(),
+          "fingerprint": s.p256.publicKey.fingerprint,
         ],
       ])
   }
@@ -75,12 +81,13 @@ final class CountingKey: GrovSigningKey, @unchecked Sendable {
   @Test func signsAGrovAuthPayloadWithTheKeyItNames() throws {
     let s = try Served()
     defer { s.close() }
-    let reply = try s.sign(Self.payload, with: s.ed.publicKey)
+    let reply = try s.sign(Self.payload, with: s.p256.publicKey)
     let signature = try #require(Data(base64Encoded: reply["signature"] as? String ?? ""))
-    let verifier = try Curve25519.Signing.PublicKey(rawRepresentation: s.ed.publicKey.raw)
-    #expect(verifier.isValidSignature(signature, for: Data(Self.payload.utf8)))
-    #expect(s.ed.asked == 1)
-    #expect(s.slh.asked == 0)
+    let verifier = try P256.Signing.PublicKey(x963Representation: s.p256.publicKey.raw)
+    #expect(
+      verifier.isValidSignature(try P256.Signing.ECDSASignature(rawRepresentation: signature), for: Data(Self.payload.utf8)))
+    #expect(s.p256.asked == 1)
+    #expect(s.pq.asked == 0)
   }
 
   @Test(arguments: [
@@ -94,18 +101,18 @@ final class CountingKey: GrovSigningKey, @unchecked Sendable {
   func signsNothingButAGrovAuthPayload(_ payload: String) throws {
     let s = try Served()
     defer { s.close() }
-    let reply = try s.sign(payload, with: s.ed.publicKey)
+    let reply = try s.sign(payload, with: s.p256.publicKey)
     #expect(reply["signature"] == nil)
     #expect(reply["error"] as? String == "not_grov_auth")
-    #expect(s.ed.asked == 0)
+    #expect(s.p256.asked == 0)
   }
 
   @Test func refusesAKeyItDoesntHoldAndARequestItDoesntKnow() throws {
     let s = try Served()
     defer { s.close() }
-    let other = try Ed25519Key(seed: Data(repeating: 1, count: 32)).publicKey
+    let other = P256DeviceKey(MemoryKey()).publicKey
     #expect(try s.sign(Self.payload, with: other)["error"] as? String == "no_such_key")
     #expect(try s.ask(["op": "sign-anything"])["error"] as? String == "unknown_op")
-    #expect(s.ed.asked + s.slh.asked == 0)
+    #expect(s.p256.asked + s.pq.asked == 0)
   }
 }
