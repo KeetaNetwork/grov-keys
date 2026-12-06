@@ -19,7 +19,7 @@ Grov Keys is a macOS toolbar app that keeps the keys you sign in to Grov with in
 - **P-256**, the Secure Enclave's key on any Mac: the message's SHA-256, as a fixed-width 64-byte `r‖s`. A Mac before macOS 26 signs in with this one.
 - A key is named by its fingerprint, `sha256:` and the lowercase hex of SHA-256 over its raw public key.
 
-`grov` asks for keys and sign-in signatures on `~/Library/GrovKeys/keys.sock` (see [GrovKeysKit](GrovKeysKit/README.md)). Grov Keys signs only a `grov-auth-v1` sign-in payload there, never other bytes a program hands it.
+`grov` asks for keys and sign-in signatures on `~/Library/GrovKeys/keys.sock` (see [GrovKeysKit](GrovKeysKit/README.md)). Grov Keys signs only a `grov-auth-v1` sign-in payload there (the six lines a grov host hands out: version, host, challenge id, nonce, repository, time issued), never other bytes a program hands it, and Touch ID names the host and repository it signs in to.
 
 ### SSH, for git hosted elsewhere
 

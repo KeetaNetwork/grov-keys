@@ -18,11 +18,16 @@ final class CountingKey: GrovSigningKey, @unchecked Sendable {
   let inner: any GrovSigningKey
   private let lock = NSLock()
   private var _asked = 0
+  private var _reason = ""
   var asked: Int { lock.withLock { _asked } }
+  var reason: String { lock.withLock { _reason } }
   init(_ inner: any GrovSigningKey) { self.inner = inner }
   var publicKey: GrovPublicKey { inner.publicKey }
   func signature(for message: Data, reason: String) throws -> Data {
-    lock.withLock { _asked += 1 }
+    lock.withLock {
+      _asked += 1
+      _reason = reason
+    }
     return try inner.signature(for: message, reason: reason)
   }
 }
@@ -59,7 +64,12 @@ final class CountingKey: GrovSigningKey, @unchecked Sendable {
     }
   }
 
-  static let payload = "grov-auth-v1\nhost grov.sh\nrepository keeta/workspace"
+  /// The six lines a grov host hands out to sign (grov-service's `canonical_signing_payload`):
+  /// version, host, challenge id, nonce, repository, time issued.
+  static let payload = [
+    "grov-auth-v1", "grov.sh", "gch1.eyJpZCI6ImNobF8wMSJ9.c2VhbA", "q3mX0n8oZ5rU1cT9hV2bL7yK4wE6aJ8dS0fG3pR1tYw",
+    "keeta/workspace", "2026-12-06T18:00:00.000Z",
+  ].joined(separator: "\n")
 
   @Test func listsEachKeyByAlgorithmPublicKeyAndFingerprintPQCFirst() throws {
     let s = try Served()
@@ -88,15 +98,20 @@ final class CountingKey: GrovSigningKey, @unchecked Sendable {
       verifier.isValidSignature(try P256.Signing.ECDSASignature(rawRepresentation: signature), for: Data(Self.payload.utf8)))
     #expect(s.p256.asked == 1)
     #expect(s.pq.asked == 0)
+    // Touch ID says where the person is signing in, from the payload's host and repository lines.
+    #expect(s.p256.reason == "sign in to grov.sh for keeta/workspace")
   }
 
   @Test(arguments: [
     "git-sign-in@grov.sh grov.sh keeta/workspace tail",  // the SSH-era challenge
-    "grov-auth-v1\nhost grov.sh\n",  // a trailing newline
-    "grov-auth-v1\r\nhost grov.sh",  // CR LF
+    GrovKeysServiceTests.payload + "\n",  // a trailing newline
+    GrovKeysServiceTests.payload.replacingOccurrences(of: "\n", with: "\r\n"),  // CR LF
     "grov-auth-v1",  // nothing after the name
-    "grov-auth-v2\nhost grov.sh",
-    "SSHSIG\nhost grov.sh",
+    "grov-auth-v1\nhost grov.sh\nrepository keeta/workspace",  // too few lines
+    GrovKeysServiceTests.payload + "\nextra",  // too many lines
+    GrovKeysServiceTests.payload.replacingOccurrences(of: "\nkeeta/workspace\n", with: "\n\n"),  // an empty line
+    GrovKeysServiceTests.payload.replacingOccurrences(of: "grov-auth-v1", with: "grov-auth-v2"),
+    GrovKeysServiceTests.payload.replacingOccurrences(of: "grov-auth-v1", with: "SSHSIG"),
   ])
   func signsNothingButAGrovAuthPayload(_ payload: String) throws {
     let s = try Served()
