@@ -1,46 +1,57 @@
 <p>
   <img src="https://img.shields.io/badge/Platform-macOS-lightgrey.svg" alt="Platform: macOS">
   <img src="https://img.shields.io/badge/GPG-Supported-blue.svg" alt="GPG Support">
-  <img src="https://img.shields.io/badge/SSH-Supported-green.svg" alt="SSH Support">
+  <img src="https://img.shields.io/badge/Secure_Enclave-ML--DSA--65-green.svg" alt="Secure Enclave: ML-DSA-65">
 </p>
 
-# Signet
-
-Signet was called Keeta Agent before version 2.0. An installed Keeta Agent updates to Signet in place and keeps its keys.
+# Grov Keys
 
 <p align="center" width="800">
-    <img src="/.github/readme/preview.png" alt="Signet App Preview">
+    <img src="/.github/readme/preview.png" alt="Grov Keys App Preview">
 </p>
 
-Signet is a macOS toolbar app for automated key management of **GPG** and **SSH** keys using the Secure Enclave. It uniquely links `git` commits signed on your physical device to your connected GitHub account, increasing developer security.
+Grov Keys is a macOS toolbar app that keeps the keys you sign in to Grov with in the Secure Enclave, behind Touch ID. It signs in over HTTPS and never speaks SSH to Grov: grov's repositories don't connect over SSH at all. Grov's desktop app carries the same keys and protocol, so you need Grov Keys only if you use the `grov` command without it.
 
-It comes bundled with GnuPG distribution and an SSH Agent that bridges to Apple's native support for NIST P-256 elliptic curve (ECC) keys. 
+### Keys
 
-## Why Signet?
+- Keys never leave the Secure Enclave: no private key is kept in the keychain or a file.
+- **ML-DSA-65** (FIPS 204, pure, empty context), the post-quantum key Grov Keys signs in with first, made in the Secure Enclave on macOS 26 and later.
+- **P-256**, the Secure Enclave's key on any Mac: the message's SHA-256, as a fixed-width 64-byte `r‖s`. A Mac before macOS 26 signs in with this one.
+- A key is named by its fingerprint, `sha256:` and the lowercase hex of SHA-256 over its raw public key.
+
+`grov` asks for keys and sign-in signatures on `~/Library/GrovKeys/keys.sock` (see [GrovKeysKit](GrovKeysKit/README.md)). Grov Keys signs only a `grov-auth-v1` sign-in payload there (the six lines a grov host hands out: version, host, challenge id, nonce, repository, time issued), never other bytes a program hands it, and Touch ID names the host and repository it signs in to.
+
+### SSH, for git hosted elsewhere
+
+SSH is a switch, off on a new setup: **SSH for git repositories hosted elsewhere**. On, Grov Keys serves the Secure Enclave key as an SSH agent and git signs commits with it in SSH's format, with GPG for setups made before. A Mac whose git already signs through Grov Keys keeps SSH on after the update until you turn it off. Turning it off stops git signing through Grov Keys, so git doesn't fail every commit.
+
+## Why Grov Keys?
 
 ### Secure Key Storage
 
 Most people save GPG or SSH keys on their computer’s hard drive, protected by file permissions. While this is common, it's not completely secure - malicious users or malware could potentially copy these keys.
 
-Signet stores keys in the Secure Enclave, Apple's Hardware Security Module (HSM), ensuring they are physically bound to your hardware and it becomes nearly impossible to export them.
+Grov Keys stores keys in the Secure Enclave, Apple's Hardware Security Module (HSM), ensuring they are physically bound to your hardware and it becomes nearly impossible to export them.
 
 ### Access Control
 
-Specifically designed for Apple Silicon Macs, Signet leverages advanced security features like Touch ID and Apple Watch authentication. It ensures that all requested actions are securely processed, requiring Touch ID authentication before proceeding.
+Specifically designed for Apple Silicon Macs, Grov Keys leverages advanced security features like Touch ID and Apple Watch authentication. It ensures that all requested actions are securely processed, requiring Touch ID authentication before proceeding.
 
 ### Automated Setup
 
-Setting up GPG to sign git commits is typically a tedious [18-steps process](https://gist.github.com/troyfontaine/18c9146295168ee9ca2b30c00bd1b41e#file-2-using-gpg-md). Signet simplifies this by configuring `git` to sign in SSH's format with the Secure Enclave key, through Signet's socket, so apps that don't pass `SSH_AUTH_SOCK` on (Xcode, Tower) sign too. A git signing setup you already have, such as GPG, is left as it is.
+With SSH on, Grov Keys configures `git` to sign in SSH's format with the Secure Enclave key, through Grov Keys's socket, so apps that don't pass `SSH_AUTH_SOCK` on (Xcode, Tower) sign too. A git signing setup you already have, such as GPG, is left as it is.
 
-### Github Integration
+### Workspace Code
 
-Seamlessly connect Signet to your GitHub account via Single Sign-On (SSO). All generated keys are automatically uploaded and linked to your account, the SSH key as a signing key too, so GitHub shows your SSH-signed commits as Verified.
+Press **Connect Workspace** and say yes on the page that opens, signed in to Workspace. Grov Keys signs Workspace's one-time challenge after Touch ID, and Workspace keeps the Secure Enclave key as this Mac's signing key, so your commits from this Mac show as signed with Keeta. Grov Keys never holds a Workspace token: your browser does every call. You see and remove the key in Workspace, under Settings › Account.
+
+Grov Keys works only with Workspace Code. It doesn't sign in to GitHub or add keys there. Keys an earlier Grov Keys added to your GitHub account stay there until you remove them.
 
 ### No Additional Hardware
 
 Previously, secure key storage required a separate device, such as a YubiKey or smart card, adding complexity to the setup and introducing additional risks.
 
-Signet eliminates the hassle of managing external devices, each with its own lifecycle and risk of being lost/stolen, by securely handling keys within your Mac.
+Grov Keys eliminates the hassle of managing external devices, each with its own lifecycle and risk of being lost/stolen, by securely handling keys within your Mac.
 
 ## Getting Started
 
@@ -48,19 +59,17 @@ Signet eliminates the hassle of managing external devices, each with its own lif
 
 #### 1. Direct Download
 
-Download the latest release from the [Releases Page](https://github.com/KeetaNetwork/signet/releases). Each release is signed with Keeta, Inc's Developer ID and notarized by Apple ([RELEASING.md](RELEASING.md)).
+Download the latest release from the [Releases Page](https://github.com/KeetaNetwork/grov-keys/releases). Each release is signed with Keeta, Inc's Developer ID and notarized by Apple ([RELEASING.md](RELEASING.md)).
 
 #### 2. Setup
 
-Provide the name and email you'd like to associate with your keys and GitHub commits.
+Provide the name and email you'd like to associate with your keys and commits.
 
-<img src="/.github/readme/setup.png" alt="Signet Connect Github" width="400">
+<img src="/.github/readme/setup.png" alt="Grov Keys setup" width="400">
 
-#### 3. Connect Github
+#### 3. Connect Workspace
 
-<img src="/.github/readme/sync.png" alt="Signet Connect Github" width="400">
-
-Link your GitHub account, and you're ready to go! ✅
+Press **Connect Workspace**, then **Connect** on the page that opens in your browser, and you're ready to go! ✅
 
 ### Backups and Transfers to New Devices
 
@@ -68,18 +77,18 @@ The Secure Enclave does not allow key export or transfer. If you switch to a new
 
 ### Control over SSH
 
-As part of the automated management process, Signet will use the SSH key generated by the Secure Enclave instead of the default SSH handling within macOS, which may impact existing SSH configurations.
+As part of the automated management process, Grov Keys will use the SSH key generated by the Secure Enclave instead of the default SSH handling within macOS, which may impact existing SSH configurations.
 
-### Signet and Workspace for Mac
+### Grov Keys and Workspace for Mac
 
-Workspace for Mac carries the same signing, so you don't need both. Signet serves your key on `~/Library/Signet/agent.sock`, and Keeta Agent's old path `~/Library/KeetaAgent/Data/socket.ssh` leads there. When Workspace for Mac already serves the socket, Signet stands by and takes over within a few seconds if Workspace quits. Both use the same Secure Enclave key: the bundle identifier `com.keeta.agent`, the keychain group `com.keeta.agent` and the key tag `com.keeta.agent.key` never change.
+Workspace for Mac carries the same signing, so you don't need both. Grov Keys serves your key on `~/Library/GrovKeys/agent.sock`, and Keeta Agent's old path `~/Library/KeetaAgent/Data/socket.ssh` leads there. When Workspace for Mac already serves the socket, Grov Keys stands by and takes over within a few seconds if Workspace quits. Both use the same Secure Enclave key: the bundle identifier `com.keeta.agent`, the keychain group `com.keeta.agent` and the key tag `com.keeta.agent.key` never change.
 
-The shared core is the Swift package [SignetKit](SignetKit/README.md) in this repository.
+The shared core is the Swift package [GrovKeysKit](GrovKeysKit/README.md) in this repository.
 
 ## License
 
-Signet is licensed under the [Creative Commons Attribution-NonCommercial 4.0 International Public License](LICENSE.md).
+Grov Keys is licensed under the [Creative Commons Attribution-NonCommercial 4.0 International Public License](LICENSE.md).
 
 ## Credit
 
-[Secretive](https://github.com/maxgoedjen/secretive) and [Sekey](https://github.com/sekey/sekey) inspired our work on Signet (formerly Keeta Agent) but were rewritten and expanded to support unique use case and GPG key type.
+[Secretive](https://github.com/maxgoedjen/secretive) and [Sekey](https://github.com/sekey/sekey) inspired our work on Grov Keys but were rewritten and expanded to support unique use case and GPG key type.

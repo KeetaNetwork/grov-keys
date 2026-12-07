@@ -1,8 +1,8 @@
 DerivedData/
 .DS_Store
-Agent.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
-Agent.xcodeproj/project.xcworkspace/xcuserdata/
-Agent.xcodeproj/xcuserdata/
+Grov Keys.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
+Grov Keys.xcodeproj/project.xcworkspace/xcuserdata/
+Grov Keys.xcodeproj/xcuserdata/
 .xcuserstate
 .build/
 .swiftpm/

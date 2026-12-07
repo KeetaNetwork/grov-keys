@@ -1,11 +1,11 @@
 #!/bin/bash
-# Signs Signet's app bundle inside out, as notarization needs: every Mach-O file inside it (the
+# Signs Grov Keys' app bundle inside out, as notarization needs: every Mach-O file inside it (the
 # bundled GnuPG, its libraries and any framework) and then the app itself, all with the hardened
 # runtime. The app gets its entitlements with the team's prefix filled in, plus the application and
 # team identifiers that let its Developer ID provisioning profile allow the keychain group the
 # Secure Enclave key is in (2BG69HN56W.com.keeta.agent).
 #
-#   scripts/sign-app.sh <Signet.app> <identity> [keychain]
+#   scripts/sign-app.sh <Grov Keys.app> <identity> [keychain]
 #
 # An identity of "-" signs ad hoc: CI does that to check this script without the certificate.
 set -euo pipefail
@@ -40,9 +40,9 @@ if [ -d "$app/Contents/Frameworks" ]; then
 fi
 
 # Then the app, last, since its signature seals everything inside it.
-entitlements=$(mktemp -t signet-entitlements)
+entitlements=$(mktemp -t grov-keys-entitlements)
 trap 'rm -f "$entitlements"' EXIT
-sed "s/\$(AppIdentifierPrefix)/$team./g" "$here/../Agent/keeta_secretive.entitlements" > "$entitlements"
+sed "s/\$(AppIdentifierPrefix)/$team./g" "$here/../Grov Keys/keeta_secretive.entitlements" > "$entitlements"
 /usr/libexec/PlistBuddy \
   -c "Add :com.apple.application-identifier string $team.$bundle_id" \
   -c "Add :com.apple.developer.team-identifier string $team" \
